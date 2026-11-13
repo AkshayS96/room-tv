@@ -163,7 +163,7 @@ AndroidX/Maven AAPT2 dependencies, rebuild using:
 python3 scripts/build-play-bundle.py
 ```
 
-The file for Play Console is `artifacts/room-0.9.8-play.aab`. Its public build
+The file for Play Console is `artifacts/room-0.9.9-play.aab`. Its public build
 metadata and upload-certificate fingerprint are in `artifacts/play-release.json`.
 No keystore or credentials are included in the AAB.
 
@@ -177,9 +177,9 @@ Upload the prepared version folder beneath `releases/`, keeping the same path
 as `ROOM_RELEASE_ASSET_BASE_URL`. For example:
 
 ```text
-releases/0.9.8-20/room-0.9.8.apk
-releases/0.9.8-20/release.json
-releases/0.9.8-20/SHA256SUMS
+releases/0.9.9-21/room-0.9.9.apk
+releases/0.9.9-21/release.json
+releases/0.9.9-21/SHA256SUMS
 ```
 
 Use `application/vnd.android.package-archive` for APKs and `application/json` for

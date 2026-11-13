@@ -18,12 +18,13 @@ final class RoomAppControls {
     void scan()throws Exception{JSONArray fresh=RoomAppPolicy.parse(shell.run(RoomAppPolicy.DUMP));if(fresh.length()==0)throw new IllegalArgumentException("The TV did not return an app inventory.");synchronized(this){scanned=fresh;cached=null;}}
     private Set<String> roles(){
         Set<String> result=new HashSet<>();PackageManager pm=context.getPackageManager();
-        for(Intent intent:new Intent[]{new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),new Intent(android.provider.Settings.ACTION_SETTINGS),new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)}){
-            for(ResolveInfo info:pm.queryIntentActivities(intent,PackageManager.MATCH_DISABLED_COMPONENTS))if(info.activityInfo!=null)result.add(info.activityInfo.packageName);
+        ComponentName home=RoomHomeChoice.current(context);if(home!=null)result.add(home.getPackageName());
+        for(Intent intent:new Intent[]{new Intent(android.provider.Settings.ACTION_SETTINGS),new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)}){
+            ResolveInfo info=pm.resolveActivity(intent,PackageManager.MATCH_DEFAULT_ONLY);if(info!=null&&info.activityInfo!=null)result.add(info.activityInfo.packageName);
         }
         try{InputMethodManager inputs=(InputMethodManager)context.getSystemService(Context.INPUT_METHOD_SERVICE);for(InputMethodInfo input:inputs.getInputMethodList())result.add(input.getPackageName());}catch(Exception ignored){}
         try{DevicePolicyManager admin=(DevicePolicyManager)context.getSystemService(Context.DEVICE_POLICY_SERVICE);List<ComponentName> admins=admin.getActiveAdmins();if(admins!=null)for(ComponentName name:admins)result.add(name.getPackageName());}catch(Exception ignored){}
-        try{android.media.tv.TvInputManager inputs=(android.media.tv.TvInputManager)context.getSystemService(Context.TV_INPUT_SERVICE);for(android.media.tv.TvInputInfo input:inputs.getTvInputList())result.add(input.getServiceInfo().packageName);}catch(Exception ignored){}
+        try{android.media.tv.TvInputManager inputs=(android.media.tv.TvInputManager)context.getSystemService(Context.TV_INPUT_SERVICE);for(android.media.tv.TvInputInfo input:inputs.getTvInputList())if(RoomAppPolicy.essentialInput(input.isPassthroughInput(),input.getServiceInfo().applicationInfo.uid))result.add(input.getServiceInfo().packageName);}catch(Exception ignored){}
         return result;
     }
     private JSONObject suggestion(String pkg)throws Exception{for(int i=0;i<suggestions.length();i++)if(pkg.equals(suggestions.getJSONObject(i).getString("package")))return suggestions.getJSONObject(i);return null;}
@@ -40,7 +41,7 @@ final class RoomAppControls {
         String reason=RoomAppPolicy.protection(pkg,data.optInt("uid",-1),data.optBoolean("persistent"),roles.contains(pkg),data.optBoolean("critical"),hint!=null,context.getPackageName());
         int state=data.optInt("state",-1);boolean protectedApp=!reason.isEmpty();
         return data.put("package",pkg).put("name",label.length()>100?label.substring(0,100):label).put("category",RoomAppPolicy.category(pkg,category,protectedApp)).put("protected",protectedApp).put("protectedReason",reason)
-            .put("launchable",launchable.contains(pkg)).put("detail",protectedApp?reason:hint!=null?hint.getString("detail"):data.optBoolean("systemApp")?"Preinstalled app":"Installed app")
+            .put("needsCare",data.optBoolean("critical")&&!protectedApp).put("launchable",launchable.contains(pkg)).put("detail",protectedApp?reason:hint!=null?hint.getString("detail"):data.optBoolean("systemApp")?"Preinstalled app":"Installed app")
             .put("recommended",hint!=null&&hint.optBoolean("recommended")).put("suggested",hint!=null).put("state",state).put("alreadyOff",state>=2).put("installed",state>=0).put("available",state>=0&&!protectedApp);
     }
     synchronized JSONArray inventory()throws Exception{

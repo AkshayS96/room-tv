@@ -20,11 +20,14 @@ public final class RoomAppPolicyTestMain {
         check(protect("com.vendor.promotions",10042,false,false,false,false).isEmpty(),"system flag alone does not lock optional vendor apps");
         check(protect("com.netflix.ninja",10049,false,false,false,false).isEmpty(),"preinstalled streaming apps can be enabled and disabled");
         check(protect("com.android.providers.calendar",10029,false,false,false,false).isEmpty(),"optional calendar provider is not blanket locked");
-        for(String pkg:new String[]{"com.room.tv","com.android.systemui","com.android.providers.settings","com.android.tv.settings","com.google.android.gms","com.android.vending","com.google.android.webview","com.google.android.apps.mediashell"})check(!protect(pkg,10042,false,false,false,true).isEmpty(),"essential service cannot be bypassed by a suggestion: "+pkg);
+        for(String pkg:new String[]{"com.room.tv","com.android.systemui","com.android.providers.settings","com.android.tv.settings","com.google.android.gms","com.google.android.webview","com.google.android.apps.mediashell"})check(!protect(pkg,10042,false,false,false,true).isEmpty(),"essential service cannot be bypassed by a suggestion: "+pkg);
+        check(protect("com.android.vending",10023,false,false,true,false).isEmpty(),"Play Store is optional even with its connectivity permission");
+        check(!RoomAppPolicy.essentialInput(false,10073)&&!RoomAppPolicy.essentialInput(false,10074),"Zee5 and Xiaomi TV+ virtual streaming inputs are optional");
+        check(RoomAppPolicy.essentialInput(true,10073)&&RoomAppPolicy.essentialInput(false,1000),"physical inputs and platform TV input services are protected");
         check(!protect("com.vendor.keyboard",10042,false,true,false,false).isEmpty(),"dynamic keyboard, TV input and Home roles are protected");
         check(!protect("com.vendor.unknown",1000,false,false,false,false).isEmpty(),"unknown system UID package is protected");
         check(!protect("com.vendor.hardware",10042,true,false,false,false).isEmpty(),"persistent hardware service is protected");
-        check(!protect("com.vendor.network",10042,false,false,true,false).isEmpty(),"granted network or input privilege is protected");
+        check(protect("com.vendor.network",10042,false,false,true,false).isEmpty(),"privileged permission alone does not prove an app is essential");
         check(!protect("com.vendor.ota",10042,false,false,false,false).isEmpty(),"vendor update service stays available");
         check(!protect("com.vendor.missing",-1,false,false,false,false).isEmpty(),"missing metadata cannot authorize a change");
         check(RoomAppPolicy.category("com.netflix.ninja",-1,false).equals("Video")&&RoomAppPolicy.category("app.game",0,false).equals("Games"),"platform categories and known streaming apps are classified");

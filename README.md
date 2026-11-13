@@ -58,7 +58,7 @@ bash scripts/build-launcher.sh
 ```
 
 The APK application ID and full Java namespace are **`com.room.tv`**, version
-0.9.8 (code 20). It is Java with native Android views; switching languages would not remove
+0.9.9 (code 21). It is Java with native Android views; switching languages would not remove
 main thread work or network overhead. Android 8+ is supported; the Play release
 compiles and targets API 36. SDK settings are shared in `launcher/android.properties`.
 

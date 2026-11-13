@@ -61,20 +61,22 @@ final class RoomAdbClient implements AutoCloseable {
         progress.show("Room is authorized. Completing your requested action…");
         send(out, OPEN, 1, 0, (command == null ? PROBE : "shell:id; " + command + "\0").getBytes(StandardCharsets.US_ASCII));
         int remote = 0; ByteArrayOutputStream result = new ByteArrayOutputStream();
-        for (int i = 0; i < 256; i++) {
+        long streamStarted=System.nanoTime();
+        for (int i = 0; i < 262148; i++) {
+            if(System.nanoTime()-streamStarted>90000000000L)throw new IOException("The TV took too long to finish the app request. Try again.");
             Packet packet = read(in);
             if (packet.arg1 != 1) throw new IOException("The TV sent a mismatched stream.");
             if (packet.command == CLSE) {
                 if (remote == 0 || packet.arg0 != remote || result.size() == 0) throw new IOException("The TV refused the read-only diagnostic.");
                 String text = new String(result.toByteArray(), StandardCharsets.UTF_8).replace("\r", "");
                 if (!text.startsWith("uid=2000(shell)") && !text.startsWith("uid=0(root)")) throw new IOException("ADB responded, but shell access was not confirmed.");
-                return text;
+                send(out,CLSE,1,remote,new byte[0]);return text;
             }
             if (packet.command == OKAY) {
-                if (packet.arg0 == 0 || (remote != 0 && remote != packet.arg0)) throw new IOException("Invalid ADB stream.");
+                if (packet.arg0 == 0 || remote != 0) throw new IOException("Invalid ADB stream.");
                 remote = packet.arg0;
             } else if (packet.command == WRTE) {
-                if (remote == 0 || packet.arg0 != remote || result.size() + packet.data.length > 262144) throw new IOException("The TV's diagnostic response is invalid or too large.");
+                if (remote == 0 || packet.arg0 != remote || packet.data.length == 0 || result.size() + packet.data.length > 262144) throw new IOException("The TV's diagnostic response is invalid or too large.");
                 result.write(packet.data); send(out, OKAY, 1, remote, new byte[0]);
             } else throw new IOException("Unexpected diagnostic response.");
         }
