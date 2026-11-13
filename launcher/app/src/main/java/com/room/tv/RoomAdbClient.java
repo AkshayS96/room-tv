@@ -74,7 +74,7 @@ final class RoomAdbClient implements AutoCloseable {
                 if (packet.arg0 == 0 || (remote != 0 && remote != packet.arg0)) throw new IOException("Invalid ADB stream.");
                 remote = packet.arg0;
             } else if (packet.command == WRTE) {
-                if (remote == 0 || packet.arg0 != remote || result.size() + packet.data.length > 32768) throw new IOException("The TV's diagnostic response is invalid or too large.");
+                if (remote == 0 || packet.arg0 != remote || result.size() + packet.data.length > 262144) throw new IOException("The TV's diagnostic response is invalid or too large.");
                 result.write(packet.data); send(out, OKAY, 1, remote, new byte[0]);
             } else throw new IOException("Unexpected diagnostic response.");
         }

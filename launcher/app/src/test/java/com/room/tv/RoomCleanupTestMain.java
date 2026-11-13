@@ -61,6 +61,23 @@ public final class RoomCleanupTestMain {
         JSONObject script=new JSONObject(theme.toString()).put("script","reboot");fails(()->RoomThemeSpec.validate(script),"executable or unsupported theme fields rejected");
         JSONObject badColor=new JSONObject(theme.toString()).put("colors",new JSONArray().put("url(http://bad)").put("#112233").put("#223344"));fails(()->RoomThemeSpec.validate(badColor),"theme CSS injection rejected");
         JSONObject path=new JSONObject(theme.toString()).put("id","../private-key");fails(()->RoomThemeSpec.validate(path),"theme path traversal rejected");
+        Store dynamicStore=new Store();
+        JSONArray inventory=new JSONArray().put(new JSONObject().put("package","com.vendor.optional").put("name","Vendor app").put("protected",false)).put(new JSONObject().put("package","com.vendor.core").put("name","Core").put("protected",true));
+        Packages dynamic=new Packages(){@Override public JSONArray inventory(){return inventory;}};
+        dynamic.states.put("com.vendor.optional",0);dynamic.states.put("com.vendor.core",0);
+        RoomCleanupEngine generic=new RoomCleanupEngine(dynamicStore,dynamic,new JSONArray(),"another-tv");
+        check(generic.candidates().length()==2,"any model exposes installed optional and essential apps");
+        fails(()->generic.planChange("com.vendor.core",false,"owner"),"essential service is visible but cannot be disabled");
+        fails(()->generic.planChange("com.missing.app",false,"owner"),"unknown inventory entry cannot authorize a shell change");
+        JSONObject optional=generic.planChange("com.vendor.optional",false,"owner");
+        inventory.getJSONObject(0).put("protected",true);
+        String optionalId=optional.getString("id");fails(()->generic.apply(optionalId,"owner"),"newly essential app is rechecked after review");
+        check(dynamic.writes.isEmpty(),"stale protected plan performs no writes");
+        inventory.getJSONObject(0).put("protected",false);
+        optional=generic.planChange("com.vendor.optional",false,"owner");JSONObject genericRun=generic.apply(optional.getString("id"),"owner");
+        check(dynamic.state("com.vendor.optional")==3,"optional app outside model lists can be disabled");
+        inventory.getJSONObject(0).put("protected",true);generic.restore(genericRun.getString("id"));
+        check(dynamic.state("com.vendor.optional")==0,"recovery can re-enable an app that became essential");
         System.out.println(checks+" cleanup and theme checks passed.");
     }
 }

@@ -17,7 +17,7 @@ final class RoomMaintenance {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor();
     private JSONObject job = new JSONObject(); private boolean busy;
-    final RoomThemes themes; final RoomCleanupEngine cleanup;
+    final RoomThemes themes; final RoomCleanupEngine cleanup; final RoomAppControls apps;
     private volatile RoomAdbClient connection;
     private String accessMessage = "Enable cleanup access once to review and apply changes.";
     private long verifiedAt;
@@ -27,17 +27,20 @@ final class RoomMaintenance {
         JSONArray profile;
         try { profile = RoomCleanupProfiles.forDevice(Build.MODEL, Build.PRODUCT, Build.VERSION.SDK_INT, BuildConfig.DEBUG && packageState("app.roomtv.fixture") >= 0); }
         catch (Exception unavailable) { profile = new JSONArray(); }
+        apps=new RoomAppControls(context,this::shell,profile);
         cleanup = new RoomCleanupEngine(new RoomCleanupEngine.Store() {
             public String get(String key, String fallback) { return prefs.getString(key, fallback); }
             public void put(String key, String value) throws Exception { if (!prefs.edit().putString(key, value).commit()) throw new Exception("TV storage is unavailable."); }
         }, new RoomCleanupEngine.Packages() {
-            public int state(String pkg) { return packageState(pkg); }
+            public int state(String pkg) { return apps.state(pkg); }
+            public JSONArray inventory() throws Exception { return apps.inventory(); }
             public void set(String pkg, int state) throws Exception {
                 if (!pkg.matches("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+")) throw new IllegalArgumentException("Invalid app.");
                 String action = state == 3 ? "disable-user" : state == 0 ? "default-state" : state == 1 ? "enable" : state == 2 ? "disable" : state == 4 ? "disable-until-used" : "";
                 if (action.isEmpty()) throw new IllegalArgumentException("That change is unsupported.");
+                apps.requireChange(pkg,state);
                 shell("pm " + action + " --user 0 " + pkg);
-                RoomNetwork.invalidate();server.requestDisplay();
+                apps.changed(pkg,state);RoomNetwork.invalidate();server.requestDisplay();
             }
         }, profile, Build.MODEL + "/" + Build.PRODUCT + "/" + Build.VERSION.SDK_INT);
     }
@@ -68,7 +71,7 @@ final class RoomMaintenance {
             finally { synchronized (this) { busy = false; try { job.put("finishedAt", System.currentTimeMillis()); } catch (Exception ignored) {} } }
         }); return currentJob();
     }
-    JSONObject authorize() throws Exception { return start("access", () -> { shell(null); return new JSONObject().put("ready", true); }); }
+    JSONObject authorize() throws Exception { return start("access", () -> { apps.scan(); return new JSONObject().put("ready", true); }); }
     private static String shellArg(String value){return "'"+value.replace("'","'\\''")+"'";}
     private void restoreEnabledState(String target,int state)throws Exception{
         String action=state==0?"default-state":state==1?"enable":state==2?"disable":state==3?"disable-user":state==4?"disable-until-used":"";
@@ -99,9 +102,10 @@ final class RoomMaintenance {
         return start("home",()->{JSONObject result=changeHome(target);if(open)new android.os.Handler(android.os.Looper.getMainLooper()).post(()->RoomHomeChoice.openCurrent(context));return result;});
     }
     synchronized boolean accessReady(){return verifiedAt>0;}
-    synchronized JSONObject state() throws Exception {
-        return new JSONObject().put("model", Build.MODEL).put("accessReady", verifiedAt > 0).put("verifiedAt", verifiedAt).put("accessMessage", accessMessage)
-                .put("candidates", cleanup.candidates()).put("history", cleanup.history()).put("job", currentJob());
+    JSONObject state() throws Exception {
+        JSONObject result;
+        synchronized(this){result=new JSONObject().put("model",Build.MODEL).put("accessReady",verifiedAt>0).put("verifiedAt",verifiedAt).put("accessMessage",accessMessage).put("job",currentJob());}
+        return result.put("candidates",cleanup.candidates()).put("history",cleanup.history());
     }
     JSONObject recoverCleanup() throws Exception {
         JSONArray list = cleanup.history(); for (int i = list.length() - 1; i >= 0; i--) {
@@ -124,6 +128,7 @@ final class RoomMaintenance {
             else if(path.equals("/api/tv/controls")&&method.equals("GET"))result=new RoomTvControls(context).status();
             else if(path.equals("/api/tv/volume")&&method.equals("POST"))result=new RoomTvControls(context).volume(input);
             else if(path.equals("/api/tv/settings")&&method.equals("POST")){new RoomTvControls(context).open(input.getString("page"));result=new JSONObject().put("requested",true);}
+            else if(path.equals("/api/apps/refresh")&&method.equals("POST")){result=new JSONObject().put("job",start("apps",()->{apps.scan();return new JSONObject().put("ready",true);}));status=202;}
             else if(path.equals("/api/apps/plan")&&method.equals("POST")){synchronized(this){if(busy)throw new IllegalStateException("Wait for the current action to finish.");if(!(input.opt("enabled") instanceof Boolean))throw new IllegalArgumentException("Choose enable or disable.");result=new JSONObject().put("plan",cleanup.planChange(input.getString("package"),input.getBoolean("enabled"),owner));}}
             else if(path.equals("/api/wallpapers/upload")&&method.equals("POST")){String data=input.getString("data"),name=input.optString("name","Photo");boolean imageOnly=input.optBoolean("imageOnly",false);result=new JSONObject().put("job",start("theme",()->imageOnly?new JSONObject().put("wallpaper",RoomWallpapers.upload(context,data)):new JSONObject().put("pack",themes.upload(data,name))));status=202;}
             else if(path.equals("/api/themes/album")&&method.equals("POST")){result=new JSONObject().put("job",start("theme",()->new JSONObject().put("pack",themes.album(input))));status=202;}

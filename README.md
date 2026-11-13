@@ -58,8 +58,9 @@ bash scripts/build-launcher.sh
 ```
 
 The APK application ID and full Java namespace are **`com.room.tv`**, version
-0.9.6 (code 18). It is Java with native Android views; switching languages would not remove
-main thread work or network overhead. Android 8+ is the target.
+0.9.8 (code 20). It is Java with native Android views; switching languages would not remove
+main thread work or network overhead. Android 8+ is supported; the Play release
+compiles and targets API 36. SDK settings are shared in `launcher/android.properties`.
 
 `build:tv` minifies the React bundle, generates compressed assets and packages
 fonts and wallpapers for offline use. Run it before any Android build. The Gradle
@@ -96,13 +97,20 @@ Scripts and executable theme features are rejected. Redirects, credentials and
 query strings are not accepted for downloads. Debug builds also allow private
 IPv4 HTTP links for local testing. Installed themes work offline.
 
-Optimize offers a reviewed profile for MiTV-AXSO0 / dangal / Android 9. It does
-not guess system packages on unsupported TVs. Cleanup needs Android debugging
-authorization for Room’s own private key; normal layout edits do not. This
-preview uses legacy network ADB on port 5555, not modern TLS pairing. The browser
-cannot send arbitrary shell commands or obtain ADB keys. Cleanup records exact
-prior package states before changes and keeps a restore journal. Previously
-disabled packages remain untouched. Restoration preserves later external changes.
+Apps lists installed packages on Android TV / Google TV (Android 8+), including
+preinstalled and disabled apps. Categories use Android metadata or known app IDs;
+unclassified apps appear under Unknown. Essential services, Home/Settings handlers,
+keyboards, TV inputs and Room remain protected. Optional preinstalled apps are
+adjustable. Model-specific reviewed lists supply suggestions rather than limiting
+which apps appear. This does not establish a measured compatibility percentage.
+App changes need Android debugging authorization for Room’s private key; layout
+edits do not. The current transport uses legacy network ADB on port 5555. The
+browser cannot send arbitrary shell commands or obtain ADB keys. Every app change
+records its exact prior state for Undo; restoration preserves external changes.
+
+An optional editor PIN protects all website mutations, independently of Kids Home.
+Manage the PIN in Settings > General. Kids Home and per-app membership live in Apps.
+Unlocks last 15 minutes in the current browser and can be revoked from the top bar.
 
 Only the current layout is stored. Cleanup keeps a separate restore journal so
 the TV remote can restore package changes. The default Home flow also lets you

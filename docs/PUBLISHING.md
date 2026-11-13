@@ -127,7 +127,7 @@ npm --prefix web ci
 bash scripts/build-release.sh
 ```
 
-Requires JDK 17, Android SDK platform 34 and build tools 34.0.0. The script bundles
+Requires JDK 17, Android SDK platform 36 and build tools 36.0.0. The script bundles
 the offline editor, runs release unit tests and lint, builds APK + AAB, verifies
 the APK signature/identity/version/manifest and optimized discovery classes,
 rejects Android debug certificates, and stages the website release under
@@ -143,6 +143,30 @@ The existing development-signed app on the test TV is preserved. Installing a
 distribution certificate over it requires an explicit migration/reinstallation;
 do not uninstall it as part of publishing preparation.
 
+### SDK-built Play bundle
+
+When this workspace blocks Gradle's daemon socket, `scripts/build-play-bundle.py`
+uses the documented Android SDK + bundletool path. It builds in an isolated
+`artifacts/play-build/` folder, signs the AAB with the upload key, validates it,
+generates a universal APK and runs the packaged manifest/DEX checks. It does not
+run Gradle lint or install anything on the TV.
+
+The current upload key and credentials are private in `artifacts/signing/`.
+Back up that entire folder outside build outputs; it is excluded from GitHub.
+Play App Signing can manage a separate app signing key. For compatible website
+downloads later, distribute Play-signed APKs instead of upload-key-signed APKs.
+
+With the verified bundletool 1.18.3 JAR in `artifacts/tools/` and locally cached
+AndroidX/Maven AAPT2 dependencies, rebuild using:
+
+```sh
+python3 scripts/build-play-bundle.py
+```
+
+The file for Play Console is `artifacts/room-0.9.8-play.aab`. Its public build
+metadata and upload-certificate fingerprint are in `artifacts/play-release.json`.
+No keystore or credentials are included in the AAB.
+
 ## R2 downloads and optional themes
 
 Use a public R2 bucket behind a custom HTTPS download domain, or an equivalent
@@ -153,9 +177,9 @@ Upload the prepared version folder beneath `releases/`, keeping the same path
 as `ROOM_RELEASE_ASSET_BASE_URL`. For example:
 
 ```text
-releases/0.9.6-18/room-0.9.6.apk
-releases/0.9.6-18/release.json
-releases/0.9.6-18/SHA256SUMS
+releases/0.9.8-20/room-0.9.8.apk
+releases/0.9.8-20/release.json
+releases/0.9.8-20/SHA256SUMS
 ```
 
 Use `application/vnd.android.package-archive` for APKs and `application/json` for
@@ -187,8 +211,8 @@ assets only. No paid-entitlement/payment implementation is included.
   The manifest currently allows devices without Leanback; review TV-only store
   targeting before relying on the Android TV target-API exception.
 - For Play, upload the signed **AAB**, configure Play App Signing and start with
-  internal testing. Android TV currently has an API 34 target exception; check
-  the current policy again at submission.
+  internal testing. The current bundle targets API 36 to satisfy the general
+  Play Console validation, while retaining minimum SDK 26 for older TVs.
 - Test install/update, default Home/revert, remote focus, Settings return,
   offline editing, themes, Kids Home and restoration on physical TVs. Test the
   public HTTPS discovery flow from phone and laptop, including multiple TVs.

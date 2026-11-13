@@ -70,6 +70,7 @@
     </queries>
 
     <application
+        android:enableOnBackInvokedCallback="false"
         android:hardwareAccelerated="true"
         android:label="Room"
         android:icon="@drawable/room_icon"

@@ -1,9 +1,11 @@
 from pathlib import Path
 import xml.etree.ElementTree as E
 import subprocess, zipfile, shutil, os, argparse, json, hashlib
+from android_build_config import CONFIG, sdk_root, build_tools
 parser=argparse.ArgumentParser(description='Reproducible SDK build from locally cached AndroidX dependencies.')
 parser.add_argument('--release',action='store_true',help='Optimize and shrink with R8; disable debug features.')
 parser.add_argument('--local-signing',action='store_true',help='Explicitly use the development key for local release testing, never store distribution.')
+parser.add_argument('--output-dir',type=Path,help='Isolate build outputs, for example artifacts/play-build.')
 options=parser.parse_args()
 if options.release and not options.local_signing:
  for name in ['ROOM_SIGNING_KEYSTORE','ROOM_SIGNING_ALIAS','ROOM_SIGNING_STORE_PASSWORD','ROOM_SIGNING_KEY_PASSWORD']:
@@ -27,7 +29,8 @@ if catalog_url:
   try: local_api=ipaddress.ip_address(parsed.hostname).is_private and not ipaddress.ip_address(parsed.hostname).is_loopback
   except ValueError:local_api=False
   if not (options.local_signing and parsed.scheme=='http' and local_api):parser.error('Use HTTPS, or a private HTTP address with explicit local signing.')
-root=Path.cwd(); sdk=Path(os.environ.get('ANDROID_HOME', str(Path.home()/'Library/Android/sdk'))); tools=sdk/'build-tools/34.0.0'; cache=Path.home()/'.gradle/caches/modules-2/files-2.1'; out=root/'artifacts/manual-android'; out.mkdir(parents=True,exist_ok=True)
+root=Path.cwd(); artifact_dir=(options.output_dir or root/'artifacts').resolve(); artifact_dir.mkdir(parents=True,exist_ok=True)
+sdk=sdk_root(); tools=build_tools(); platform=sdk/f"platforms/android-{CONFIG['compileSdk']}/android.jar"; cache=Path.home()/'.gradle/caches/modules-2/files-2.1'; out=artifact_dir/'manual-android'; out.mkdir(parents=True,exist_ok=True)
 # Keep generated output clean when changing Java namespaces.
 for folder in ['classes','dex','generated']:
  shutil.rmtree(out/folder, ignore_errors=True)
@@ -77,20 +80,20 @@ for el in mr.iter():
   if attr==android+'name' and value.startswith('.'):value='com.room.tv'+value
   el.set(attr,value)
 app=mr.find('application');app.set(android+'debuggable','false' if options.release else 'true');app.set(android+'hardwareAccelerated','true');app.set(android+'usesCleartextTraffic','true' if not options.release or options.local_signing and catalog_url.startswith('http://') else 'false')
-mr.insert(0,E.Element('uses-sdk',{android+'minSdkVersion':'26',android+'targetSdkVersion':'34'}))
+mr.insert(0,E.Element('uses-sdk',{android+'minSdkVersion':CONFIG['minSdk'],android+'targetSdkVersion':CONFIG['targetSdk']}))
 assert list(mr).index(mr.find('uses-sdk')) < list(mr).index(app), 'SDK declaration must precede application parsing'
 assert app.get(android+'hardwareAccelerated')=='true'
 E.register_namespace('android','http://schemas.android.com/apk/res/android');manifest_path=out/'AndroidManifest.xml';manifest.write(manifest_path,encoding='utf-8',xml_declaration=True)
 appres=out/'app-res.zip';run([tools/'aapt2','compile','--dir',root/'launcher/app/src/main/res','-o',appres])
 gen=out/'generated';gen.mkdir(exist_ok=True);resource_apk=out/'resources.apk'
-args=[tools/'aapt2','link','-o',resource_apk,'--manifest',manifest_path,'-I',sdk/'platforms/android-34/android.jar','--java',gen,'--custom-package','com.room.tv','--extra-packages',':'.join(packages),'--auto-add-overlay','--version-code',str(app_version_code),'--version-name',app_version,'--proguard',out/'resource-keep.pro']
+args=[tools/'aapt2','link','-o',resource_apk,'--manifest',manifest_path,'-I',platform,'--java',gen,'--custom-package','com.room.tv','--extra-packages',':'.join(packages),'--auto-add-overlay','--version-code',str(app_version_code),'--version-name',app_version,'--proguard',out/'resource-keep.pro']
 for r in res:args+=['-R',r]
 args+=['-R',appres];run(args)
 build=gen/'com/room/tv/BuildConfig.java';build.parent.mkdir(parents=True,exist_ok=True)
 build.write_text('package com.room.tv; public final class BuildConfig { public static final boolean DEBUG='+str(not options.release).lower()+'; public static final String APPLICATION_ID="com.room.tv"; public static final String VERSION_NAME="'+app_version+'"; public static final int VERSION_CODE='+str(app_version_code)+'; public static final String PUBLIC_THEME_API_URL='+json.dumps(catalog_url)+'; public static final boolean ALLOW_LOCAL_THEME_API='+str(options.local_signing or not options.release).lower()+'; }')
 classes=out/'classes';classes.mkdir(exist_ok=True)
 sources=list((root/'launcher/app/src/main/java').rglob('*.java'))+list(gen.rglob('*.java'))
-cp=os.pathsep.join(map(str,[sdk/'platforms/android-34/android.jar',*libs]))
+cp=os.pathsep.join(map(str,[platform,*libs]))
 argfile=out/'javac.args';argfile.write_text('\n'.join('"'+str(p)+'"' for p in sources))
 run(['javac','-encoding','UTF-8','-source','17','-target','17','-classpath',cp,'-d',classes,'@'+str(argfile)])
 jar=out/'app.jar';run(['jar','cf',jar,'-C',classes,'.'])
@@ -110,23 +113,23 @@ if options.release:
 -dontwarn org.jetbrains.annotations.**
 -dontwarn org.intellij.lang.annotations.**
 """)
- args=['java','-Xmx2g','-cp',tools/'lib/d8.jar','com.android.tools.r8.R8','--release','--min-api','26','--lib',sdk/'platforms/android-34/android.jar','--pg-conf',keep,'--pg-conf',out/'resource-keep.pro','--output',dex]
+ args=['java','-Xmx2g','-cp',tools/'lib/d8.jar','com.android.tools.r8.R8','--release','--min-api',CONFIG['minSdk'],'--lib',platform,'--pg-conf',keep,'--pg-conf',out/'resource-keep.pro','--output',dex]
  for rules in (out/'dependencies').glob('*/proguard.txt'):args+=['--pg-conf',rules]
  args+=[jar,*libs];run(args)
-else:run([tools/'d8','--min-api','26','--lib',sdk/'platforms/android-34/android.jar','--output',dex,jar,*libs])
+else:run([tools/'d8','--min-api',CONFIG['minSdk'],'--lib',platform,'--output',dex,jar,*libs])
 unsigned=out/'unsigned.apk';shutil.copy2(resource_apk,unsigned)
 with zipfile.ZipFile(unsigned,'a',compression=zipfile.ZIP_DEFLATED) as z:
  for p in dex.glob('*.dex'):z.write(p,p.name)
  for p in (root/'launcher/app/src/main/assets').rglob('*'):
   if p.is_file():z.write(p,'assets/'+str(p.relative_to(root/'launcher/app/src/main/assets')))
 aligned=out/'aligned.apk';run([tools/'zipalign','-f','4',unsigned,aligned])
-apk=root/'artifacts/room.apk'
+apk=artifact_dir/'room.apk'
 if options.release and not options.local_signing:
  signing=['--ks',os.environ['ROOM_SIGNING_KEYSTORE'],'--ks-pass','env:ROOM_SIGNING_STORE_PASSWORD','--key-pass','env:ROOM_SIGNING_KEY_PASSWORD','--ks-key-alias',os.environ['ROOM_SIGNING_ALIAS']]
 else:signing=['--ks',Path.home()/'.android/debug.keystore','--ks-pass','pass:android','--key-pass','pass:android','--ks-key-alias','androiddebugkey']
 run([tools/'apksigner','sign',*signing,'--out',apk,aligned]);run([tools/'apksigner','verify','--verbose',apk]);run(['python3',root/'scripts/check-apk.py',apk]);run([tools/'aapt','dump','badging',apk])
-shutil.copy2(apk,root/'artifacts/room-preview.apk')
-if options.release and options.local_signing:shutil.copy2(apk,root/'artifacts/room-local-release.apk')
+shutil.copy2(apk,artifact_dir/'room-preview.apk')
+if options.release and options.local_signing:shutil.copy2(apk,artifact_dir/'room-local-release.apk')
 metadata=dict(applicationId='com.room.tv',version=app_version,versionCode=app_version_code,channel='release' if options.release and not options.local_signing else 'local-release' if options.release else 'debug',signing='distribution' if options.release and not options.local_signing else 'development',minAndroid=8,size=apk.stat().st_size,sha256=hashlib.sha256(apk.read_bytes()).hexdigest(),playStoreUrl=None)
-(root/'artifacts/release.json').write_text(json.dumps(metadata,indent=2)+'\n')
+(artifact_dir/'release.json').write_text(json.dumps(metadata,indent=2)+'\n')
 print('APK:',apk,apk.stat().st_size,metadata['channel'],flush=True)

@@ -3,18 +3,28 @@ package com.room.tv;
 import org.json.*;
 import java.util.*;
 
-/** Durable per-package ownership journal. Only explicitly reviewed, model-specific packages. */
+/** Durable per-package ownership journal. Installed optional apps, with essential services protected. */
 final class RoomCleanupEngine {
     interface Store { String get(String key, String fallback); void put(String key, String value) throws Exception; }
-    interface Packages { int state(String pkg) throws Exception; void set(String pkg, int state) throws Exception; }
+    interface Packages { int state(String pkg) throws Exception; void set(String pkg, int state) throws Exception; default JSONArray inventory() throws Exception { return null; } }
     private final Store store; private final Packages packages; private final JSONArray profile; private final String model;
     RoomCleanupEngine(Store store, Packages packages, JSONArray profile, String model) { this.store = store; this.packages = packages; this.profile = profile; this.model = model; }
-    private JSONObject allowed(String pkg) throws Exception {
+    private JSONObject allowed(String pkg) throws Exception { return allowed(pkg, false); }
+    private JSONObject allowed(String pkg, boolean recoveryEnable) throws Exception {
         if (!pkg.matches("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+")) throw new IllegalArgumentException("Invalid app.");
+        JSONArray inventory = packages.inventory();
+        if (inventory != null) {
+            for (int i=0;i<inventory.length();i++) { JSONObject app=inventory.getJSONObject(i); if(pkg.equals(app.getString("package"))) {
+                if(app.optBoolean("protected")&&!recoveryEnable)throw new IllegalArgumentException(app.optString("protectedReason","Essential TV service."));
+                return app;
+            }}
+            throw new IllegalArgumentException("That app is not installed. Refresh the app list.");
+        }
         for (int i = 0; i < profile.length(); i++) if (pkg.equals(profile.getJSONObject(i).getString("package"))) return profile.getJSONObject(i);
         throw new IllegalArgumentException("That app is outside this TV's reviewed cleanup list.");
     }
     JSONArray candidates() throws Exception {
+        JSONArray inventory=packages.inventory();if(inventory!=null)return inventory;
         JSONArray out = new JSONArray(); for (int i = 0; i < profile.length(); i++) {
             JSONObject item = new JSONObject(profile.getJSONObject(i).toString()); int state = packages.state(item.getString("package"));
             item.put("state", state).put("available", state == 0 || state == 1).put("alreadyOff", state >= 2).put("installed", state >= 0); out.put(item);
@@ -76,7 +86,7 @@ final class RoomCleanupEngine {
             JSONObject e = entries.getJSONObject(i); String phase = e.getString("phase");
             if (!phase.equals("changed") && !phase.equals("attempting") && !phase.equals("restore_failed")) continue;
             try {
-                String pkg = e.getString("package"); allowed(pkg); int before = e.getInt("before");
+                String pkg = e.getString("package"); int before = e.getInt("before"); allowed(pkg, before==0||before==1);
                 if (before < 0 || before > 4) throw new IllegalArgumentException("The original app state is invalid.");
                 int current = packages.state(pkg);
                 if (current == e.optInt("after",3)) { packages.set(pkg, before); if (packages.state(pkg) != before) throw new Exception("Restore was refused."); e.put("phase", "restored"); }

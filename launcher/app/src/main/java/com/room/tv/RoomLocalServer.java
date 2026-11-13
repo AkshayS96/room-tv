@@ -71,7 +71,7 @@ final class RoomLocalServer {
             public boolean allowsDiscoveryOrigin(String origin){return discovery.enabled()&&RoomDiscoveryOrigin.allows(origin,RoomDiscovery.website(),BuildConfig.ALLOW_LOCAL_THEME_API);}
             public JSONObject discovery()throws Exception{return new JSONObject().put("type","room-tv").put("version",1).put("id",discovery.id()).put("name",prefs.getString("local_name",Build.MODEL)).put("localAddress",discovery.localUrl()).put("peers",discovery.peers());}
             public RoomLocalApi.Response authorize(String method,String path,Map<String,String> headers){
-                if(!parents.canWrite(method,path,headers.getOrDefault("x-room-parent","")))return RoomLocalApi.error(423,"Unlock parent access before making changes.");
+                if(!parents.canWrite(method,path,headers.getOrDefault("x-room-parent","")))return RoomLocalApi.error(423,"Enter the editor PIN before making changes.");
                 return null;
             }
             public JSONObject device() throws Exception { return RoomLocalServer.this.device(); }
@@ -101,7 +101,7 @@ final class RoomLocalServer {
         if(path.equals("/api/parents/lock")&&method.equals("POST")){parents.lock(token);return RoomLocalApi.json(200,parents.status(""));}
         if(path.equals("/api/parents/pin")&&method.equals("DELETE")){parents.removePin();requestDisplay();return RoomLocalApi.json(200,parents.status(""));}
         if(path.equals("/api/parents/policy")&&method.equals("POST")){
-            Set<String> available=new HashSet<>();JSONArray apps=RoomNetwork.apps(context);for(int i=0;i<apps.length();i++){String pkg=apps.getJSONObject(i).getString("package");if(!pkg.equals(context.getPackageName())&&!pkg.equals("com.android.tv.settings"))available.add(pkg);}
+            Set<String> available=new HashSet<>();JSONArray apps=maintenance().apps.inventory();for(int i=0;i<apps.length();i++){JSONObject app=apps.getJSONObject(i);if(app.optBoolean("launchable")&&!app.optBoolean("protected"))available.add(app.getString("package"));}
             parents.savePolicy(input,available);requestDisplay();return RoomLocalApi.json(200,parents.status(token));
         }
         return RoomLocalApi.error(404,"That parent action is unavailable.");

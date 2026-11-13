@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 from urllib.parse import urlsplit
+from android_build_config import build_tools
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('apk', type=Path)
@@ -26,7 +27,7 @@ if base.scheme != 'https' or not host or '.' not in host or host.endswith('.loca
     parser.error('Use a public HTTPS asset base without credentials or query parameters.')
 root = Path(__file__).resolve().parents[1]
 sdk = Path(os.environ.get('ANDROID_HOME', str(Path.home() / 'Library/Android/sdk')))
-tools = sdk / 'build-tools/34.0.0'
+tools = build_tools()
 apk = args.apk.resolve()
 subprocess.run(['python3', str(root/'scripts/check-apk.py'), str(apk)], check=True)
 signature = subprocess.check_output([str(tools/'apksigner'), 'verify', '--verbose', '--print-certs', str(apk)], text=True)

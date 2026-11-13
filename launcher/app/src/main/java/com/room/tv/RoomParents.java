@@ -18,13 +18,13 @@ final class RoomParents {
     synchronized boolean active(){try{return policy().getBoolean("enabled");}catch(Exception e){return configured();}}
     synchronized boolean allows(String pkg){if("com.room.tv".equals(pkg)||!active())return true;try{JSONArray apps=policy().getJSONArray("apps");for(int i=0;i<apps.length();i++)if(pkg.equals(apps.getString(i)))return true;}catch(Exception ignored){}return false;}
     synchronized boolean authorized(String token){Long until=sessions.get(token);return !configured() || (until!=null&&until>clock.now());}
-    boolean canWrite(String method,String path,String token){if(method.equals("GET")||method.equals("HEAD")||method.equals("POST")&&path.equals("/api/parents/unlock"))return true;if(path.equals("/api/parents/pin"))return authorized(token);return !active()||authorized(token);}
+    boolean canWrite(String method,String path,String token){if(method.equals("GET")||method.equals("HEAD")||method.equals("POST")&&path.equals("/api/parents/unlock"))return true;return authorized(token);}
     private static String hash(String pin,byte[] salt)throws Exception{
         PBEKeySpec spec=new PBEKeySpec(pin.toCharArray(),salt,120000,256);
         try{return Base64.getEncoder().encodeToString(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded());}finally{spec.clearPassword();}
     }
     synchronized void setPin(String pin)throws Exception{
-        if(!pin.matches("[0-9]{6,12}"))throw new IllegalArgumentException("Use a parent PIN with 6 to 12 digits.");
+        if(!pin.matches("[0-9]{6,12}"))throw new IllegalArgumentException("Use an editor PIN with 6 to 12 digits.");
         byte[] salt=new byte[16];new SecureRandom().nextBytes(salt);
         String credentials=Base64.getEncoder().encodeToString(salt)+":"+hash(pin,salt);
         store.put("parent_failures","0");store.put("parent_blocked_until","0");
@@ -35,7 +35,7 @@ final class RoomParents {
         if(blocked>clock.now())throw new IllegalArgumentException("Too many attempts. Try again in a minute.");
         String[] parts=store.get("parent_credentials","").split(":");
         boolean valid=pin.matches("[0-9]{6,12}")&&parts.length==2&&MessageDigest.isEqual(hash(pin,Base64.getDecoder().decode(parts[0])).getBytes(java.nio.charset.StandardCharsets.US_ASCII),parts[1].getBytes(java.nio.charset.StandardCharsets.US_ASCII));
-        if(!valid){int failures=Integer.parseInt(store.get("parent_failures","0"))+1;store.put("parent_failures",String.valueOf(failures>=5?0:failures));if(failures>=5)store.put("parent_blocked_until",String.valueOf(clock.now()+60000));throw new IllegalArgumentException("That parent PIN is incorrect.");}
+        if(!valid){int failures=Integer.parseInt(store.get("parent_failures","0"))+1;store.put("parent_failures",String.valueOf(failures>=5?0:failures));if(failures>=5)store.put("parent_blocked_until",String.valueOf(clock.now()+60000));throw new IllegalArgumentException("That editor PIN is incorrect.");}
         store.put("parent_failures","0");
         sessions.entrySet().removeIf(e->e.getValue()<=clock.now());if(sessions.size()>=16)sessions.clear();
         byte[] bytes=new byte[32];new SecureRandom().nextBytes(bytes);String token=Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);sessions.put(token,clock.now()+15*60*1000);return token;
@@ -44,7 +44,7 @@ final class RoomParents {
     synchronized void removePin()throws Exception{store.put("parent_policy","{\"enabled\":false,\"apps\":[]}");store.put("parent_credentials","");sessions.clear();}
     synchronized JSONObject status(String token)throws Exception{return new JSONObject().put("configured",configured()).put("unlocked",authorized(token)).put("enabled",active()).put("apps",policy().getJSONArray("apps"));}
     synchronized void savePolicy(JSONObject input,Set<String> available)throws Exception{
-        if(!configured())throw new IllegalArgumentException("Set a parent PIN first.");
+        if(!configured())throw new IllegalArgumentException("Set an editor PIN first.");
         if(!(input.opt("enabled") instanceof Boolean)||!(input.opt("apps") instanceof JSONArray))throw new IllegalArgumentException("Choose the kids home apps.");
         JSONArray apps=input.getJSONArray("apps");Set<String> unique=new HashSet<>();
         if(apps.length()>100 || (input.getBoolean("enabled")&&apps.length()==0))throw new IllegalArgumentException("Choose at least one app for the kids home.");

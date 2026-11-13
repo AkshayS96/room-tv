@@ -4,20 +4,23 @@ plugins {
 
 def roomVersion = new Properties()
 rootProject.file('version.properties').withInputStream { roomVersion.load(it) }
+def roomAndroid = new Properties()
+rootProject.file('android.properties').withInputStream { roomAndroid.load(it) }
 def roomSite = new groovy.json.JsonSlurper().parse(rootProject.file('../web/site.json'))
 def roomPublicThemeApi = System.getenv('ROOM_PUBLIC_THEME_API_URL') ?: "${roomSite.origin}/api/public/themes"
 
 android {
     namespace 'com.room.tv'
-    compileSdk 34
+    compileSdk roomAndroid.getProperty('compileSdk').toInteger()
+    buildToolsVersion roomAndroid.getProperty('buildTools')
 
     defaultConfig {
         // Opt-in identity for firmware with a package-name HOME allowlist.
         // Xiaomi: docs/devices/xiaomi-mitv-aetp0-dofus.md (com.ts.launcher).
         // ColorOS TV: docs/devices/oppo-k9-55-oppocnm632.md (com.oneplus.tv.launcher2).
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.room.tv')
-        minSdk 26
-        targetSdk 34
+        minSdk roomAndroid.getProperty('minSdk').toInteger()
+        targetSdk roomAndroid.getProperty('targetSdk').toInteger()
         versionCode roomVersion.getProperty('versionCode').toInteger()
         versionName roomVersion.getProperty('versionName')
         buildConfigField 'String', 'PUBLIC_THEME_API_URL', groovy.json.JsonOutput.toJson(roomPublicThemeApi.toString())

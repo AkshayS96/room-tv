@@ -15,7 +15,7 @@ ADB connection. The application ID and Java namespace are `com.room.tv`.
 Room Studio also appears as a separate app entry. Its QR contains only the TV
 URL. Open that address from any browser on the same private IPv4 network. There
 is no pairing code, browser approval, cookie requirement or sign in. Every local
-client can edit unless an optional parent PIN is configured. Reviewed app
+client can edit unless an optional editor PIN is configured. App
 changes also need Android's authorized cleanup connection. Host/Origin checks
 and bounded requests still apply. The server
 rejects public source addresses and hostnames outside its own TV IP or currently advertised Bonjour hostname.
@@ -52,10 +52,12 @@ settings. Preserve the previous launcher until default Home behavior is verified
 
 ## Cleanup and DNS
 
-Optimize uses a reviewed MiTV-AXSO0 / dangal / Android 9 package profile. It does
-not guess on unsupported models. Existing disabled packages stay off. Cleanup
-uses Room’s own no-backup ADB identity and needs Android’s authorization once;
-normal editing needs no ADB. This preview uses legacy TCP ADB on port 5555.
+Apps uses installed package metadata across Android TV / Google TV models. It
+shows optional, preinstalled, disabled and essential packages. Only essential
+services are locked; a system flag alone does not lock an app. Reviewed model
+profiles supply optional suggestions. No app is changed automatically. App controls
+use Room’s own no-backup ADB identity and Android’s authorization; layout editing
+needs no ADB. The current transport uses legacy TCP ADB on port 5555.
 
 Use the disposable `app.roomtv.fixture` package in a debug build to test default
 state 0 → disabled-user 3 → restored default state 0. Never enable pre-existing
@@ -119,12 +121,12 @@ Room as default now opens its Home screen automatically. Selecting another
 launcher keeps Room installed and preserves its layout. The previous launcher
 is remembered when Room is selected as Home.
 
-Kids Home keeps its PIN and allowed apps when turned off. Ordinary editing is
-open while Kids Home is off; changing/removing an existing PIN still requires
-parent authorization. Leaving active Kids Home and other mutations while it
-is on require authorization. The browser prompts when needed and retries the
-original action once after unlocking. Room Studio remains reachable through
-Kids Home without granting access to protected editor actions.
+The editor PIN protects all website mutations, including when Kids Home is off.
+Settings > General manages the PIN; Apps manages Kids Home and membership beside
+each launchable optional app. Turning Kids Home off keeps its choices and the PIN.
+A disabled app can retain Kids Home membership for when it is enabled again.
+Browser unlock lasts 15 minutes; locking revokes that browser token. Room Studio
+remains reachable without granting access to protected actions.
 
 Public theme metadata loads through the Next.js /api/public/themes endpoint
 when Themes opens in the local editor. The local APK uses the laptop API URL
