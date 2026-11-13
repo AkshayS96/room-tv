@@ -3,6 +3,7 @@
 An Android TV home screen with a browser editor hosted by the TV itself.
 
 Public website: **https://www.useroom.app** (`useroom.app` redirects there).
+[Privacy Policy](https://www.useroom.app/privacy) · [Terms of Use](https://www.useroom.app/terms).
 `web/site.json` is the shared website origin for public metadata and APK builds.
 
 For private GitHub setup, Vercel configuration, signed APK/AAB builds and R2
