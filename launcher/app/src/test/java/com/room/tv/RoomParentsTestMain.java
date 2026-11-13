@@ -11,7 +11,7 @@ public final class RoomParentsTestMain {
         fails(()->p.setPin("12"),"weak PIN length rejected");p.setPin("846291");
         check(!data.get("parent_credentials").contains("846291"),"PIN is salted and hashed at rest");check(!p.authorized(""),"setup locks mutations without a token");
         check(!p.canWrite("POST","/api/devices/local/config","")&&!p.canWrite("POST","/api/parents/pin",""),"saved PIN protects all editing while Kids Home is off");
-        for(String path:new String[]{"/api/devices/local/config","/api/apps/plan","/api/cleanup/apply","/api/layouts/restore","/api/parents/policy","/api/parents/pin","/api/tv/volume","/api/wallpapers/upload","/api/home/select","/api/access/setup","/api/privacy/setup"})check(!p.canWrite("POST",path,""),"parent lock protects "+path);
+        for(String path:new String[]{"/api/devices/local/config","/api/apps/plan","/api/cleanup/apply","/api/layouts/restore","/api/parents/policy","/api/parents/pin","/api/tv/volume","/api/wallpapers/upload","/api/home/select","/api/access/setup","/api/privacy/setup","/api/storage/files/apply","/api/storage/cache","/api/storage/access","/api/storage/room/apply","/api/storage/app"})check(!p.canWrite("POST",path,""),"parent lock protects "+path);
         check(p.canWrite("POST","/api/parents/unlock","")&&p.canWrite("GET","/api/session",""),"unlock and read-only status remain accessible");
         String token=p.unlock("846291");check(p.authorized(token)&&!p.authorized("invented"),"only an issued token grants parent access");
         check(p.canWrite("PUT","/api/devices/local/config",token),"valid unlock permits changes even with Kids Home off");

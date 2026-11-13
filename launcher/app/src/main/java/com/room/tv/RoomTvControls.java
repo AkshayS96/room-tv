@@ -18,7 +18,7 @@ final class RoomTvControls {
     }
     void open(String page){
         Intent intent;
-        switch(page){case "picture":intent=SystemSettings.displayIntent(context);break;case "network":intent=SystemSettings.intent(context,Settings.ACTION_WIFI_SETTINGS);break;case "sound":intent=SystemSettings.intent(context,Settings.ACTION_SOUND_SETTINGS);break;case "apps":intent=SystemSettings.intent(context,Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS);break;case "system":intent=SystemSettings.intent(context,Settings.ACTION_SETTINGS);break;default:throw new IllegalArgumentException("Choose a supported settings page.");}
+        switch(page){case "picture":intent=SystemSettings.displayIntent(context);break;case "network":intent=SystemSettings.intent(context,Settings.ACTION_WIFI_SETTINGS);break;case "sound":intent=SystemSettings.intent(context,Settings.ACTION_SOUND_SETTINGS);break;case "apps":intent=SystemSettings.intent(context,Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS);break;case "storage":intent=SystemSettings.intent(context,Settings.ACTION_INTERNAL_STORAGE_SETTINGS);break;case "system":intent=SystemSettings.intent(context,Settings.ACTION_SETTINGS);break;default:throw new IllegalArgumentException("Choose a supported settings page.");}
         if(context.getPackageManager().resolveActivity(intent,0)==null)throw new IllegalArgumentException("This TV does not expose that settings screen.");
         RoomLocalServer.get(context).openSettings(intent);
     }

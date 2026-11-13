@@ -10,6 +10,7 @@ import {Feedback} from './feedback';
 import {notify} from './notifications';
 import type { TVApp } from './model';
 import {KidsPanel} from './tv-controls';
+import {StoragePanel} from './storage-panel';
 
 type Job = { id?: string; kind?: string; status?: string; message?: string };
 type Candidate = { package: string; name: string; detail: string; recommended: boolean; available: boolean; alreadyOff: boolean; installed: boolean; state: number; needsCare?:boolean; category?: string; protected?: boolean; protectedReason?: string; systemApp?: boolean; launchable?: boolean };
@@ -35,6 +36,10 @@ function Notice({error,busy}:{error:string;busy?:string}){return <Feedback messa
 function PreviewOnly() { return <div className="feature-card feature-empty"><Monitor size={30} /><h2>Open your TV’s editor.</h2><p>These controls run directly on the TV. Open Room and scan its QR to manage apps.</p></div>; }
 
 export function CleanupPanel({local,apps}:{local:boolean;apps:TVApp[]}){
+  const [tab,setTab]=useState<'Apps'|'Storage'|'Files'>('Apps');
+  return <><div className="section-tabs" role="tablist" aria-label="Apps and storage">{(['Apps','Storage','Files'] as const).map(value=><button key={value} role="tab" aria-selected={tab===value} className={tab===value?'active':''} onClick={()=>setTab(value)}>{value}</button>)}</div>{tab==='Apps'?<AppControlsPanel local={local} apps={apps}/>:<StoragePanel local={local} section={tab}/>}</>;
+}
+function AppControlsPanel({local,apps}:{local:boolean;apps:TVApp[]}){
   const m=useMaintenance(local),[plan,setPlan]=useState<{id:string;entries:{name:string;after?:number}[]}|null>(null),[query,setQuery]=useState(''),[category,setCategory]=useState('All apps'),[filter,setFilter]=useState('All apps');
   const review=useRef<HTMLDialogElement>(null),history=useRef<HTMLDialogElement>(null);
   useEffect(()=>{if(plan)review.current?.showModal();else review.current?.close();},[plan]);

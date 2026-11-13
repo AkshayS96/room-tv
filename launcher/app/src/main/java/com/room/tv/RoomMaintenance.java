@@ -17,7 +17,7 @@ final class RoomMaintenance {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor();
     private JSONObject job = new JSONObject(); private boolean busy;
-    final RoomThemes themes; final RoomCleanupEngine cleanup; final RoomAppControls apps;
+    final RoomThemes themes; final RoomCleanupEngine cleanup; final RoomAppControls apps; final RoomStorage storage;
     private volatile RoomAdbClient connection;
     private String accessMessage = "Enable cleanup access once to review and apply changes.";
     private long verifiedAt;
@@ -28,6 +28,7 @@ final class RoomMaintenance {
         try { profile = RoomCleanupProfiles.forDevice(Build.MODEL, Build.PRODUCT, Build.VERSION.SDK_INT, BuildConfig.DEBUG && packageState("app.roomtv.fixture") >= 0); }
         catch (Exception unavailable) { profile = new JSONArray(); }
         apps=new RoomAppControls(context,this::shell,profile);
+        storage=new RoomStorage(context,server,this,this::shell);
         cleanup = new RoomCleanupEngine(new RoomCleanupEngine.Store() {
             public String get(String key, String fallback) { return prefs.getString(key, fallback); }
             public void put(String key, String value) throws Exception { if (!prefs.edit().putString(key, value).commit()) throw new Exception("TV storage is unavailable."); }
@@ -48,7 +49,7 @@ final class RoomMaintenance {
         try { context.getPackageManager().getApplicationInfo(pkg, PackageManager.MATCH_DISABLED_COMPONENTS); return context.getPackageManager().getApplicationEnabledSetting(pkg); }
         catch (Exception absent) { return -1; }
     }
-    private String shell(String command) throws Exception {
+    String shell(String command) throws Exception {
         RoomAdbClient client = new RoomAdbClient(); connection = client;
         ScheduledFuture<?> timeout = timer.schedule(client::close, 95, TimeUnit.SECONDS);
         try {
@@ -123,6 +124,16 @@ final class RoomMaintenance {
             }
             if (path.equals("/api/display/retry") && method.equals("POST")) {server.requestDisplay();return RoomLocalApi.json(202,new JSONObject().put("ok",true));}
             if (path.equals("/api/maintenance") && method.equals("GET")) result = state();
+            else if(path.equals("/api/storage")&&method.equals("GET"))result=storage.status();
+            else if(path.equals("/api/storage/scan")&&method.equals("POST")){result=new JSONObject().put("job",start("storage",()->storage.scan()));status=202;}
+            else if(path.equals("/api/storage/access")&&method.equals("POST")){result=new JSONObject().put("job",start("storage",()->storage.allowUsage()));status=202;}
+            else if(path.equals("/api/storage/cache")&&method.equals("POST")){result=new JSONObject().put("job",start("storage",()->storage.trimCache()));status=202;}
+            else if(path.equals("/api/storage/app")&&method.equals("POST")){storage.appSettings(input.getString("package"));result=new JSONObject().put("openedOnTV",true);}
+            else if(path.equals("/api/storage/room/plan")&&method.equals("POST"))result=new JSONObject().put("plan",storage.planRoom(owner));
+            else if(path.equals("/api/storage/room/apply")&&method.equals("POST")){result=new JSONObject().put("job",start("storage",()->storage.removeRoom(input.getString("planId"),owner)));status=202;}
+            else if(path.equals("/api/storage/files/list")&&method.equals("POST")){result=new JSONObject().put("job",start("files",()->new JSONObject().put("listing",storage.files.list(input.getString("root"),input.optString("path",""),input.optInt("offset",0),owner))));status=202;}
+            else if(path.equals("/api/storage/files/plan")&&method.equals("POST"))result=new JSONObject().put("plan",storage.files.plan(input.getJSONArray("ids"),owner));
+            else if(path.equals("/api/storage/files/apply")&&method.equals("POST")){result=new JSONObject().put("job",start("files",()->storage.files.remove(input.getString("planId"),owner)));status=202;}
             else if(path.equals("/api/home")&&method.equals("GET"))result=RoomHomeChoice.status(context);
             else if(path.equals("/api/home/select")&&method.equals("POST")){result=new JSONObject().put("job",switchHome(input.getString("id"),true));status=202;}
             else if(path.equals("/api/tv/controls")&&method.equals("GET"))result=new RoomTvControls(context).status();

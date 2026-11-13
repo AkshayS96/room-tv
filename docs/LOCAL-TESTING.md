@@ -145,3 +145,31 @@ stays unchanged; local-signing APKs allow it for neutral discovery reads only.
 JmDNS and SLF4J jars are pinned under launcher/app/libs. The optimized DEX check
 verifies enum factories used by EnumMap remain present. This catches a release-
 only Android crash that ordinary JVM tests do not exercise.
+
+
+## Storage and files
+
+Open Apps > Storage or Files in the direct TV editor. Connect TV tools with the
+same local debugging authorization as app controls. Show app sizes explicitly
+grants Android Usage Access after confirmation; no app-use history is sent out.
+Cache cleanup requests an additional 256 MB of available space from Android’s
+cache trimmer and reports the observed free-space increase. Zero change is valid.
+It never invokes pm clear or resets app data.
+
+The file browser covers /storage/emulated/0 and mounted /storage/XXXX-XXXX USB
+volumes. Android app folders, symlinks, traversal and arbitrary roots are denied.
+File handles and review plans are bounded, expire after five minutes, and belong
+to the requesting LAN address. Each deletion rechecks mode, size, timestamp,
+inode and device. Nonempty directories stay intact. Deletion cannot be undone.
+Use disposable fixtures to test removals; preserve existing photos and videos.
+
+The JVM file tests exercise real file operations in temporary directories,
+including UTF-8 names, shell punctuation, changed-file detection, symlink swaps,
+nonempty folders, plan ownership, expiry, replay and directory pagination.
+
+
+On MiTV-AXSO0 / Android 9, seven device-side fixture checks passed: shared-folder
+listing, UTF-8 names and byte sizes, reviewed file deletion, protection of a
+nonempty folder, empty-folder removal, volume discovery and fixture cleanup.
+The file browser uses cd -P / pwd -P because this firmware’s readlink -f does
+not resolve its emulated storage root. No existing user files were removed.

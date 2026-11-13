@@ -58,7 +58,7 @@ bash scripts/build-launcher.sh
 ```
 
 The APK application ID and full Java namespace are **`com.room.tv`**, version
-0.9.9 (code 21). It is Java with native Android views; switching languages would not remove
+0.9.11 (code 23). It is Java with native Android views; switching languages would not remove
 main thread work or network overhead. Android 8+ is supported; the Play release
 compiles and targets API 36. SDK settings are shared in `launcher/android.properties`.
 
@@ -115,6 +115,16 @@ Unlocks last 15 minutes in the current browser and can be revoked from the top b
 Only the current layout is stored. Cleanup keeps a separate restore journal so
 the TV remote can restore package changes. The default Home flow also lets you
 return to the previous launcher.
+
+Apps includes Storage and Files tabs. Storage shows available space, optional
+per-app storage statistics (with explicit Usage Access), Android-managed cache
+trimming, downloaded themes and unused Room photos. File browsing uses the TV’s
+authorized local ADB connection, without an all-files Android permission. It covers
+shared TV storage and mounted USB volumes, excludes Android app directories and
+symlinks, and pages directory contents. Deletion requires a PIN-authorized review,
+checks that selected files have not changed, and removes only files or empty
+folders. File and photo deletion is permanent. No files are uploaded to Room’s
+website. App settings open on the TV for uninstalling or managing app data.
 
 Room’s home screen has no advertising. Optional DNS preferences include AdGuard
 standard, family and a custom provider. Android Private DNS still requires TV or

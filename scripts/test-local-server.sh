@@ -25,6 +25,9 @@ java -cp "$test_dir/classes:$json_jar" com.room.tv.RoomParentsTestMain
 javac -encoding UTF-8 -cp "$json_jar" -d "$test_dir/classes" "$src/RoomAppPolicy.java" "$root/launcher/app/src/test/java/com/room/tv/RoomAppPolicyTestMain.java"
 java -cp "$test_dir/classes:$json_jar" com.room.tv.RoomAppPolicyTestMain ${ROOM_APP_DUMP:+"$ROOM_APP_DUMP"}
 
+javac -encoding UTF-8 -cp "$json_jar" -d "$test_dir/classes" "$src/RoomFiles.java" "$root/launcher/app/src/test/java/com/room/tv/RoomFilesTestMain.java"
+java -cp "$test_dir/classes:$json_jar" com.room.tv.RoomFilesTestMain
+
 mdns_cp="$json_jar:$root/launcher/app/libs/jmdns-3.6.3.jar:$root/launcher/app/libs/slf4j-api-2.0.17.jar:$root/launcher/app/libs/slf4j-nop-2.0.17.jar"
 javac -encoding UTF-8 -cp "$mdns_cp" -d "$test_dir/classes" "$src/RoomMdns.java" "$root/launcher/app/src/test/java/com/room/tv/RoomMdnsTestMain.java"
 java -cp "$test_dir/classes:$mdns_cp" com.room.tv.RoomMdnsTestMain
