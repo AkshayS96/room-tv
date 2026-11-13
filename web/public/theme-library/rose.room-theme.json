@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "rose",
+  "name": "Rose",
+  "description": "Muted pinks for a gentle evening.",
+  "colors": [
+    "#63414f",
+    "#4b3447",
+    "#231e30"
+  ],
+  "glow": true,
+  "dockOpacity": 65,
+  "layout": "minimal",
+  "font": "serif",
+  "dockStyle": "none",
+  "iconOnlyHeader": false
+}

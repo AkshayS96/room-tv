@@ -1,0 +1,10 @@
+import sharp from 'sharp';
+import {readFile,writeFile} from 'node:fs/promises';
+const folder=new URL('../public/',import.meta.url),source=await readFile(new URL('favicon.svg',folder));
+const sizes=[16,32,48],images=await Promise.all(sizes.map(size=>sharp(source).resize(size,size).png().toBuffer()));
+const header=Buffer.alloc(6+16*images.length);header.writeUInt16LE(1,2);header.writeUInt16LE(images.length,4);
+let offset=header.length;
+images.forEach((data,i)=>{const start=6+16*i;header[start]=sizes[i];header[start+1]=sizes[i];header.writeUInt16LE(1,start+4);header.writeUInt16LE(32,start+6);header.writeUInt32LE(data.length,start+8);header.writeUInt32LE(offset,start+12);offset+=data.length;});
+await writeFile(new URL('favicon.ico',folder),Buffer.concat([header,...images]));
+await sharp(source).resize(180,180).png().toFile(new URL('apple-touch-icon.png',folder).pathname);
+console.log('Room SVG, ICO and Apple touch icon are ready.');

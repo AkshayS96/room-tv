@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "ember",
+  "name": "Ember",
+  "description": "Warm light for late evenings.",
+  "colors": [
+    "#4b2430",
+    "#472c24",
+    "#121821"
+  ],
+  "glow": true,
+  "dockOpacity": 65,
+  "layout": "minimal",
+  "font": "clean",
+  "dockStyle": "none",
+  "iconOnlyHeader": true
+}

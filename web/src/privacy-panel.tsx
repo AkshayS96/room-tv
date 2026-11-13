@@ -1,0 +1,22 @@
+'use client';
+import {useRef,useState} from 'react';
+import {X} from 'lucide-react';
+import {api,type Device,type LayoutConfig} from './model';
+import {requestedDnsHostname,validDnsHostname} from '../server/privacy.mjs';
+import {Help} from './help';
+import {Feedback} from './feedback';
+import {notify} from './notifications';
+type Props={config:LayoutConfig;device?:Device;preview:boolean;dirty:boolean;busy:boolean;onChange:(c:LayoutConfig)=>void;onSave:()=>void;onReset:()=>void};
+export default function PrivacyPanel({config,device,preview,dirty,busy,onChange,onSave}:Props){
+  const [error,setError]=useState(''),[opening,setOpening]=useState(false);const instructions=useRef<HTMLDialogElement>(null);
+  const hostname=requestedDnsHostname(config),valid=config.dnsMode!=='custom'||validDnsHostname(config.dnsHostname),onTV=!!device?.privacy?.settingsAvailable;
+  const privacyDirty=device?config.dnsMode!==device.config.dnsMode||config.dnsHostname!==device.config.dnsHostname:dirty;
+  const addresses=config.dnsMode==='standard'?['94.140.14.14','94.140.15.15']:config.dnsMode==='family'?['94.140.14.15','94.140.15.16']:[];
+  async function setup(){if(!onTV){instructions.current?.showModal();return;}setOpening(true);setError('');try{await api('/privacy/setup',{method:'POST',body:'{}'});notify('Setup opened on your TV');}catch(e){setError((e as Error).message);}finally{setOpening(false);}}
+  return <section className="feature-card"><div className="compact-heading"><h2>Ads & privacy</h2><Help title="DNS filtering"><p>Room’s home screen has no ads. Optional DNS filtering can reduce ad and tracking domains in other apps, but cannot reliably remove streaming ads.</p><p>AdGuard is a third-party provider. After setup, it receives your TV’s DNS queries. Family filtering also filters adult domains.</p><p>Saving a preference does not change the TV’s network. Finish setup on the TV or router. To undo filtering, restore Automatic DNS in the same settings.</p></Help></div>
+  <div className="privacy-options" role="radiogroup" aria-label="DNS filtering">{[{id:'off',name:'Keep current DNS',detail:'Leave network settings as they are'},{id:'standard',name:'Ads & trackers',detail:'AdGuard DNS'},{id:'family',name:'Family filtering',detail:'AdGuard Family DNS'},{id:'custom',name:'Custom provider',detail:'Your own DNS hostname'}].map(item=><label key={item.id}><input type="radio" name="dns-choice" checked={config.dnsMode===item.id} onChange={()=>onChange({...config,dnsMode:item.id as LayoutConfig['dnsMode']})}/><span><strong>{item.name}</strong><small>{item.detail}</small></span></label>)}</div>
+  {config.dnsMode==='custom'&&<label className="field">Provider hostname<input aria-label="DNS hostname" value={config.dnsHostname} onChange={e=>onChange({...config,dnsHostname:e.target.value})} placeholder="dns.example.com"/></label>}
+  <div className="feature-actions"><button className="button primary" disabled={!privacyDirty||busy||!valid} onClick={onSave}>{busy?'Saving…':'Save preference'}</button>{!preview&&<button className="button secondary" disabled={opening} onClick={()=>void setup()}>{opening?'Opening on TV…':onTV?'Open setup on TV':'Setup instructions'}</button>}</div><Feedback message={error} busy={opening?'Opening setup on your TV':undefined} onDismiss={()=>setError('')}/>
+  <dialog className="help-dialog" ref={instructions}><header><h2>Set up DNS filtering</h2><button className="icon-button" aria-label="Close DNS setup" onClick={()=>instructions.current?.close()}><X size={22}/></button></header><div className="help-body">{!hostname?<p>Choose Ads & trackers, Family filtering or a custom provider first. Then open setup again.</p>:<><p>This TV doesn’t expose Private DNS settings. You can configure filtering in your router’s DNS settings instead.</p>{addresses.length>0?<><p>Use these DNS server addresses for your selected preference:</p><div className="dns-addresses">{addresses.map(address=><code key={address}>{address}</code>)}</div><a href="https://adguard-dns.io/en/public-dns.html" target="_blank" rel="noreferrer">AdGuard’s router setup instructions</a></>:<><p>Use your provider’s router setup instructions. Private DNS hostname:</p><code>{hostname}</code></>}<p>Router settings can affect other devices on your WiFi. Room can’t detect or change them.</p></>}</div><button className="button primary" onClick={()=>instructions.current?.close()}>Done</button></dialog>
+  </section>;
+}

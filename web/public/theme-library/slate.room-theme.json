@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "slate",
+  "name": "Slate",
+  "description": "Understated, cool and comfortable.",
+  "colors": [
+    "#334454",
+    "#23323f",
+    "#111922"
+  ],
+  "glow": false,
+  "dockOpacity": 90,
+  "layout": "grid",
+  "font": "clean",
+  "dockStyle": "glass",
+  "iconOnlyHeader": true
+}

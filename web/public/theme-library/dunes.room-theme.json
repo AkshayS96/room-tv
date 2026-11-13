@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "dunes",
+  "name": "Dunes",
+  "description": "Warm desert ridges under a quiet evening sky.",
+  "colors": [
+    "#634443",
+    "#443446",
+    "#201e31"
+  ],
+  "glow": false,
+  "dockOpacity": 85,
+  "wallpaper": "dunes",
+  "layout": "dock",
+  "font": "clean",
+  "dockStyle": "glass",
+  "iconOnlyHeader": false
+}

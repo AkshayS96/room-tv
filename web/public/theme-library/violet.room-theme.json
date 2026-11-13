@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "violet",
+  "name": "Violet",
+  "description": "A little color after sunset.",
+  "colors": [
+    "#382c63",
+    "#1e2b4f",
+    "#0e1427"
+  ],
+  "glow": true,
+  "dockOpacity": 60,
+  "layout": "dock",
+  "font": "serif",
+  "dockStyle": "glass",
+  "iconOnlyHeader": true
+}

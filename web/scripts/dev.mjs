@@ -1,0 +1,10 @@
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const host = process.env.HOST || (process.argv.includes('--local') ? '127.0.0.1' : '0.0.0.0');
+const port = Number(process.env.PORT || 4317);
+console.log('Room development preview. For a real TV, open the address shown by its Room APK.');
+const child = spawn(process.execPath, [require.resolve('next/dist/bin/next'), 'dev', '--hostname', host, '--port', String(port), '--webpack'], { stdio: 'inherit' });
+process.on('SIGINT', () => child.kill('SIGINT'));
+process.on('SIGTERM', () => child.kill('SIGTERM'));
+child.on('exit', code => process.exit(code || 0));

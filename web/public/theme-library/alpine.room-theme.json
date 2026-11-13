@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "alpine",
+  "name": "Alpine",
+  "description": "Still water, misty mountains and the first light of morning.",
+  "colors": [
+    "#102d3e",
+    "#163743",
+    "#081923"
+  ],
+  "glow": false,
+  "dockOpacity": 85,
+  "wallpaper": "alpine",
+  "layout": "minimal",
+  "font": "serif",
+  "dockStyle": "none",
+  "iconOnlyHeader": true
+}

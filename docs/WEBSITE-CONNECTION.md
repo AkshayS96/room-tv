@@ -1,0 +1,86 @@
+# Room connections
+
+Room editing and discovery stay on the local network. No TV address hints,
+configuration, app lists or photos are sent to a discovery backend. No account,
+pairing code or cloud relay is used.
+
+## The local address
+
+Room includes JmDNS/Bonjour. It advertises its editor through local multicast,
+using a hostname such as `room.local` and its actual HTTP port (normally 4317,
+with fallback through 4327). Bonjour negotiates collisions: other Room TVs can
+use `room-1.local`, `room-2.local`, etc. These are local DNS names, not public
+internet domains. Opening `http://room.local:4317` reaches the TV itself, including
+when the Internet is down, if the network and client support multicast DNS.
+
+Room Studio shows its currently negotiated local address once advertising is
+ready, plus the numeric address as a fallback. The QR continues using the TV's
+numeric address for compatibility with devices that cannot resolve `.local`.
+Opening Studio is not required to keep advertising while the launcher process
+and local editor are running. Disabling browser editing closes the server and
+advertiser; local discovery can also be disabled separately in Editor settings.
+
+## Finding multiple TVs
+
+The public website runs discovery code in the user's browser, not on Vercel.
+It checks remembered addresses and known Room `.local` bootstrap names directly.
+Once it reaches a TV, that TV can supply a bounded list of other Room services it
+heard using Bonjour. Every peer is checked directly before being labelled found.
+A source-IP match or cached address is never treated as proof a TV is online.
+
+The main page has one Find my TV action; QR, manual entry and wider search live
+in connection help rather than appearing as separate primary choices. Saved TV
+buttons verify the saved ID before opening an address, so a renegotiated local
+name cannot silently select another saved TV.
+
+The website never asks a server to enumerate or connect to private IPs. The
+former public `/api/discovery` directory is retired with HTTP 410, accepts no
+registrations and returns no addresses. The database migration drops its old
+address table and clears its rate counters. The APK removes its retired cloud
+registration secret when updated. Theme downloads remain a separate, optional
+public API feature, requested when Themes is opened.
+
+## Website domains and browsers
+
+Vercel serves the website files over HTTPS. Requests to the TV originate inside
+the phone/laptop browser on WiFi. The installed APK trusts the one website origin
+compiled into `ROOM_PUBLIC_THEME_API_URL` for GET/OPTIONS of neutral discovery
+metadata. Configuration endpoints keep their existing same-origin and parental
+checks. CORS is not widened to allow arbitrary website access to settings.
+
+For deployment, build the APK with the canonical HTTPS website's catalog URL.
+Room discovery needs no Neon database or shared backend secret. Neon can still
+back unrelated future website features. A Vercel preview hostname must match the
+origin allowed by the APK to probe discovery; use one stable production domain.
+
+Modern Chromium may request local-network permission for public HTTPS to local
+HTTP probes. An ordinary webpage still cannot enumerate arbitrary mDNS services;
+known names reach one TV, and the TV supplies local peer hints. Safari, router
+multicast filters, guest WiFi/client isolation and other browser policies can
+prevent automatic probing. The local address shown on the TV, QR, saved addresses, manual
+address entry and optional bounded IP search are fallbacks. No claim is made
+that automatic discovery works on every browser/router. Public HTTPS permission
+compatibility must be tested on the intended browsers before release.
+
+For local development, localhost redirects to the laptop's LAN origin so it
+matches the development APK's configured trusted website. This redirect is
+disabled on Vercel and never applies to visitors using a public domain.
+
+## Network and performance
+
+Bonjour uses the standard local multicast group 224.0.0.251, UDP 5353. The APK
+holds a WiFi multicast lock while advertising; it does not create a second WiFi
+network, change router DNS or require privileged Android permissions. A low
+priority worker checks address/name changes every 15 seconds. Bonjour itself
+handles local records, conflicts and removal. There is no public heartbeat and
+no work added to launcher focus movement or drawing.
+
+Dependencies are pinned in launcher/app/libs/checksums.json. Both Gradle and the
+SDK-only builder consume the same jars, and the SDK builder verifies hashes.
+JmDNS is Apache-2.0; SLF4J is MIT. License texts ship in APK assets/licenses.
+
+## Support
+
+Set ROOM_SUPPORT_URL to your own HTTPS hosted checkout URL and rebuild the
+website. Until configured, the support section is hidden. No Stripe secret key
+is needed and no payment service or paid features are created by this code.

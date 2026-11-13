@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "copper",
+  "name": "Copper",
+  "description": "Earthy warmth and a solid dock.",
+  "colors": [
+    "#6a4632",
+    "#3c3437",
+    "#181c26"
+  ],
+  "glow": false,
+  "dockOpacity": 95,
+  "layout": "dock",
+  "font": "rounded",
+  "dockStyle": "none",
+  "iconOnlyHeader": false
+}

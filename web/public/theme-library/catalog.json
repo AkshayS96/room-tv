@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "themes": [
+    {
+      "version": 1,
+      "id": "dunes",
+      "name": "Dunes",
+      "description": "Warm desert ridges under a quiet evening sky.",
+      "colors": [
+        "#634443",
+        "#443446",
+        "#201e31"
+      ],
+      "glow": false,
+      "dockOpacity": 85,
+      "wallpaper": "dunes",
+      "layout": "dock",
+      "font": "clean",
+      "dockStyle": "glass",
+      "iconOnlyHeader": false
+    },
+    {
+      "version": 1,
+      "id": "alpine",
+      "name": "Alpine",
+      "description": "Still water, misty mountains and the first light of morning.",
+      "colors": [
+        "#102d3e",
+        "#163743",
+        "#081923"
+      ],
+      "glow": false,
+      "dockOpacity": 85,
+      "wallpaper": "alpine",
+      "layout": "minimal",
+      "font": "serif",
+      "dockStyle": "none",
+      "iconOnlyHeader": true
+    },
+    {
+      "version": 1,
+      "id": "ember",
+      "name": "Ember",
+      "description": "Warm light for late evenings.",
+      "colors": [
+        "#4b2430",
+        "#472c24",
+        "#121821"
+      ],
+      "glow": true,
+      "dockOpacity": 65,
+      "layout": "minimal",
+      "font": "clean",
+      "dockStyle": "none",
+      "iconOnlyHeader": true
+    },
+    {
+      "version": 1,
+      "id": "ocean",
+      "name": "Ocean",
+      "description": "Deep blues and a quiet horizon.",
+      "colors": [
+        "#07384b",
+        "#13445b",
+        "#071522"
+      ],
+      "glow": true,
+      "dockOpacity": 55,
+      "layout": "grid",
+      "font": "clean",
+      "dockStyle": "none",
+      "iconOnlyHeader": false
+    },
+    {
+      "version": 1,
+      "id": "moss",
+      "name": "Moss",
+      "description": "A softer green, with room to breathe.",
+      "colors": [
+        "#2c4939",
+        "#203a31",
+        "#0c1917"
+      ],
+      "glow": false,
+      "dockOpacity": 85,
+      "layout": "grid",
+      "font": "rounded",
+      "dockStyle": "none",
+      "iconOnlyHeader": false
+    },
+    {
+      "version": 1,
+      "id": "violet",
+      "name": "Violet",
+      "description": "A little color after sunset.",
+      "colors": [
+        "#382c63",
+        "#1e2b4f",
+        "#0e1427"
+      ],
+      "glow": true,
+      "dockOpacity": 60,
+      "layout": "dock",
+      "font": "serif",
+      "dockStyle": "glass",
+      "iconOnlyHeader": true
+    },
+    {
+      "version": 1,
+      "id": "copper",
+      "name": "Copper",
+      "description": "Earthy warmth and a solid dock.",
+      "colors": [
+        "#6a4632",
+        "#3c3437",
+        "#181c26"
+      ],
+      "glow": false,
+      "dockOpacity": 95,
+      "layout": "dock",
+      "font": "rounded",
+      "dockStyle": "none",
+      "iconOnlyHeader": false
+    },
+    {
+      "version": 1,
+      "id": "slate",
+      "name": "Slate",
+      "description": "Understated, cool and comfortable.",
+      "colors": [
+        "#334454",
+        "#23323f",
+        "#111922"
+      ],
+      "glow": false,
+      "dockOpacity": 90,
+      "layout": "grid",
+      "font": "clean",
+      "dockStyle": "glass",
+      "iconOnlyHeader": true
+    },
+    {
+      "version": 1,
+      "id": "rose",
+      "name": "Rose",
+      "description": "Muted pinks for a gentle evening.",
+      "colors": [
+        "#63414f",
+        "#4b3447",
+        "#231e30"
+      ],
+      "glow": true,
+      "dockOpacity": 65,
+      "layout": "minimal",
+      "font": "serif",
+      "dockStyle": "none",
+      "iconOnlyHeader": false
+    },
+    {
+      "version": 1,
+      "id": "sand",
+      "name": "Sand",
+      "description": "Warm neutrals with a softer surface.",
+      "colors": [
+        "#746345",
+        "#4c4b3e",
+        "#202b2d"
+      ],
+      "glow": false,
+      "dockOpacity": 75,
+      "layout": "dock",
+      "font": "clean",
+      "dockStyle": "glass",
+      "iconOnlyHeader": false
+    }
+  ]
+}

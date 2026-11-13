@@ -1,0 +1,92 @@
+plugins {
+    id 'com.android.application'
+}
+
+def roomVersion = new Properties()
+rootProject.file('version.properties').withInputStream { roomVersion.load(it) }
+
+android {
+    namespace 'com.room.tv'
+    compileSdk 34
+
+    defaultConfig {
+        // Opt-in identity for firmware with a package-name HOME allowlist.
+        // Xiaomi: docs/devices/xiaomi-mitv-aetp0-dofus.md (com.ts.launcher).
+        // ColorOS TV: docs/devices/oppo-k9-55-oppocnm632.md (com.oneplus.tv.launcher2).
+        applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.room.tv')
+        minSdk 26
+        targetSdk 34
+        versionCode roomVersion.getProperty('versionCode').toInteger()
+        versionName roomVersion.getProperty('versionName')
+        buildConfigField 'String', 'PUBLIC_THEME_API_URL', groovy.json.JsonOutput.toJson(System.getenv('ROOM_PUBLIC_THEME_API_URL') ?: '')
+        buildConfigField 'boolean', 'ALLOW_LOCAL_THEME_API', (providers.gradleProperty('roomLocalSigning').orNull == 'true').toString()
+        manifestPlaceholders = [roomAllowCleartext: providers.gradleProperty('roomLocalSigning').orNull == 'true']
+    }
+
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        distribution {
+            if (System.getenv('ROOM_SIGNING_KEYSTORE')) {
+                storeFile file(System.getenv('ROOM_SIGNING_KEYSTORE'))
+                storePassword System.getenv('ROOM_SIGNING_STORE_PASSWORD')
+                keyAlias System.getenv('ROOM_SIGNING_ALIAS')
+                keyPassword System.getenv('ROOM_SIGNING_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            buildConfigField 'boolean', 'ALLOW_LOCAL_THEME_API', 'true'
+            manifestPlaceholders = [roomAllowCleartext: true]
+        }
+        release {
+            // R8 strips and optimises the code (AndroidX included): smaller APK, faster start on a slow TV CPU.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Distribution never falls back silently to a development key.
+            if (providers.gradleProperty('roomLocalSigning').orNull == 'true') signingConfig signingConfigs.debug
+            else if (System.getenv('ROOM_SIGNING_KEYSTORE')) signingConfig signingConfigs.distribution
+        }
+    }
+
+    packagingOptions {
+        resources {
+            // Kotlin metadata pulled in by AndroidX's dependencies. This launcher is plain Java and never reads it;
+            // leaving it out saves about 14 KB of every install.
+            excludes += ['kotlin/**', 'META-INF/*.version', 'META-INF/*.kotlin_module', 'DebugProbesKt.bin']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Check only distribution tasks, so debug builds and unit tests need no secrets.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.allTasks.any { it.project == project && it.name in ['assembleRelease', 'bundleRelease', 'packageRelease'] }
+            && providers.gradleProperty('roomLocalSigning').orNull != 'true') {
+        ['ROOM_SIGNING_KEYSTORE', 'ROOM_SIGNING_ALIAS', 'ROOM_SIGNING_STORE_PASSWORD', 'ROOM_SIGNING_KEY_PASSWORD'].each {
+            if (!System.getenv(it)) throw new GradleException("${it} is required for a distribution build.")
+        }
+        def api = new URI(System.getenv('ROOM_PUBLIC_THEME_API_URL') ?: '')
+        if (api.scheme != 'https' || !api.host || api.userInfo || api.query || api.fragment ||
+                !api.host.contains('.') || api.host.endsWith('.local') || api.host.endsWith('.localhost') ||
+                api.host.contains(':') || api.host ==~ /[0-9.]+/ ||
+                api.path != '/api/public/themes') {
+            throw new GradleException('ROOM_PUBLIC_THEME_API_URL must be your public HTTPS /api/public/themes URL.')
+        }
+    }
+}
+
+dependencies {
+    // Pinned Bonjour implementation and logging facade, shared with the SDK-only builder.
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
+    // Test only (never in the APK): plain JVM tests for the module card validators, src/test.
+    testImplementation 'junit:junit:4.13.2'
+}

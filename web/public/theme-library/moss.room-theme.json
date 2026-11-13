@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "moss",
+  "name": "Moss",
+  "description": "A softer green, with room to breathe.",
+  "colors": [
+    "#2c4939",
+    "#203a31",
+    "#0c1917"
+  ],
+  "glow": false,
+  "dockOpacity": 85,
+  "layout": "grid",
+  "font": "rounded",
+  "dockStyle": "none",
+  "iconOnlyHeader": false
+}

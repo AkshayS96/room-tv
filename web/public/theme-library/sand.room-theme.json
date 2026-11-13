@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "sand",
+  "name": "Sand",
+  "description": "Warm neutrals with a softer surface.",
+  "colors": [
+    "#746345",
+    "#4c4b3e",
+    "#202b2d"
+  ],
+  "glow": false,
+  "dockOpacity": 75,
+  "layout": "dock",
+  "font": "clean",
+  "dockStyle": "glass",
+  "iconOnlyHeader": false
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "ocean",
+  "name": "Ocean",
+  "description": "Deep blues and a quiet horizon.",
+  "colors": [
+    "#07384b",
+    "#13445b",
+    "#071522"
+  ],
+  "glow": true,
+  "dockOpacity": 55,
+  "layout": "grid",
+  "font": "clean",
+  "dockStyle": "none",
+  "iconOnlyHeader": false
+}

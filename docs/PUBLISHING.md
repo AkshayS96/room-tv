@@ -1,0 +1,187 @@
+# Publishing Room
+
+This repository contains the Android launcher and the Next.js website in `web/`.
+The website and public theme catalog need no database. TVs host their own editors;
+discovery and edits stay on the LAN. Do not enable cloud pairing for deployment.
+
+## Private GitHub repository
+
+Source can remain private. Keep the MIT attribution and dependency/font licences
+in distributed apps. Do not commit signing keys, passwords, local databases,
+generated editor assets, APKs, AABs, or `artifacts/`. `.gitignore` excludes them.
+
+The private source repository is [AkshayS96/room-tv](https://github.com/AkshayS96/room-tv).
+To get a normal Git checkout in your own terminal:
+
+```sh
+gh repo clone AkshayS96/room-tv
+cd room-tv
+python3 scripts/check-source.py
+```
+
+The initial source upload uses GitHub's API because this workspace restricts
+writes to `.git`. No signing material or build output is included. Subsequent
+commits can use your normal Git workflow. Build workflows are included as templates
+in `docs/workflows/`. The current GitHub CLI token has repository access without
+the `workflow` scope, so it cannot install active workflow files. To activate them
+from your own checkout after granting that scope:
+
+```sh
+gh auth refresh -h github.com -s workflow
+mkdir -p .github/workflows
+git mv docs/workflows/*.yml .github/workflows/
+git add .github/workflows
+git commit -m "Enable Room build workflows"
+git push
+```
+
+The check workflow then runs web and Android builds on push and pull requests.
+
+## Vercel website
+
+Import the private repository through Vercel's GitHub integration. Select:
+
+| Setting | Value |
+| --- | --- |
+| Framework | Next.js |
+| Root Directory | `web` |
+| Node.js | 24.x |
+| Install command | `npm ci` |
+| Build command | `npm run build` |
+| Output directory | Next.js default |
+
+Vercel's GitHub integration detects Next.js; no `vercel.json` is needed. Set
+Root Directory to `web` during import. No Android build runs on Vercel.
+
+Set these environment variables as needed:
+
+| Variable | Value |
+| --- | --- |
+| `ROOM_PUBLIC_ORIGIN` | Stable public HTTPS website origin, with no path |
+| `ROOM_RELEASE_MANIFEST_URL` | Public HTTPS URL of the verified release manifest on R2/CDN |
+| `ROOM_THEME_ASSET_BASE_URL` | Optional CDN base containing `theme-library/` and `wallpapers/`; leave empty to use the website |
+| `ROOM_SUPPORT_URL` | Optional hosted support checkout URL; empty hides the support section |
+
+Do not add a database or signing secrets to Vercel. The old development cloud API
+returns 410 on production. Unconfigured public APK endpoints return 404 rather
+than distributing a development-signed APK. Preview deployments do not need the
+release variable until a public APK is ready.
+The landing page shows **APK coming soon** while that variable is empty.
+
+Choose the final website domain before signing the first public APK. Build with
+`ROOM_PUBLIC_THEME_API_URL=https://YOUR-DOMAIN/api/public/themes`. That origin is
+also the neutral local discovery endpoint's trusted browser origin. A random
+Vercel preview domain will not automatically be trusted by an existing APK.
+
+The browser contacts `room.local` directly; Vercel does not probe the user's LAN.
+Test discovery from the real HTTPS domain on supported browsers and devices.
+Local-network permission, mDNS/router support and CORS still apply. The TV's QR
+and numeric address remain useful when discovery is unavailable.
+
+## Signing and building
+
+The app identity is `com.room.tv`, Android 8+, currently versioned in
+`launcher/version.properties`. Increase `versionCode` for every distributed
+update. Gradle and the SDK fallback read this same file.
+
+Create a dedicated distribution keystore in a private location outside the
+repository. Android Studio's **Generate Signed Bundle / APK** wizard can create
+it. Back up the keystore and passwords in a password manager/offline backup.
+Neither the Vercel project nor this repository should hold them.
+
+If distributing both on the website and Google Play, decide signing ownership
+before the first release. Apps with the same package but different signing
+certificates cannot normally update one another. Plan Play App Signing around
+the chosen app signing certificate; keep a separate upload key where appropriate.
+
+Set these variables in a private local shell, without committing their values:
+
+```text
+ROOM_PUBLIC_THEME_API_URL=https://YOUR-DOMAIN/api/public/themes
+ROOM_RELEASE_ASSET_BASE_URL=https://YOUR-DOWNLOAD-DOMAIN/releases
+ROOM_SIGNING_KEYSTORE=/absolute/private/path/to/room-release.jks
+ROOM_SIGNING_ALIAS=your-key-alias
+ROOM_SIGNING_STORE_PASSWORD=your-private-password
+ROOM_SIGNING_KEY_PASSWORD=your-private-password
+```
+
+Then run:
+
+```sh
+npm --prefix web ci
+bash scripts/build-release.sh
+```
+
+Requires JDK 17, Android SDK platform 34 and build tools 34.0.0. The script bundles
+the offline editor, runs release unit tests and lint, builds APK + AAB, verifies
+the APK signature/identity/version/manifest and optimized discovery classes,
+rejects Android debug certificates, and stages the website release under
+`artifacts/public-release/<version>-<code>/`. It does not upload or install it.
+
+After activating the workflow templates, create a `release` environment with secrets:
+`ROOM_KEYSTORE_BASE64`, `ROOM_SIGNING_ALIAS`, `ROOM_SIGNING_STORE_PASSWORD`,
+`ROOM_SIGNING_KEY_PASSWORD`; and variables `ROOM_PUBLIC_THEME_API_URL` and
+`ROOM_RELEASE_ASSET_BASE_URL`. Run **Prepare signed release** manually from
+`main`. Download its private build artifact; no store or public-host upload runs.
+
+The existing development-signed app on the test TV is preserved. Installing a
+distribution certificate over it requires an explicit migration/reinstallation;
+do not uninstall it as part of publishing preparation.
+
+## R2 downloads and optional themes
+
+Use a public R2 bucket behind a custom HTTPS download domain, or an equivalent
+public static host. The GitHub source repository can remain private; private
+GitHub asset URLs are not suitable for anonymous website downloads.
+
+Upload the prepared version folder beneath `releases/`, keeping the same path
+as `ROOM_RELEASE_ASSET_BASE_URL`. For example:
+
+```text
+releases/0.9.4-16/room-0.9.4.apk
+releases/0.9.4-16/release.json
+releases/0.9.4-16/SHA256SUMS
+```
+
+Use `application/vnd.android.package-archive` for APKs and `application/json` for
+the manifest. Never replace a versioned APK. Compare the downloaded file's SHA256
+to `SHA256SUMS` before updating Vercel's `ROOM_RELEASE_MANIFEST_URL`. Redeploy after
+changing the variable. `/downloads/room.apk` redirects to that public APK and
+`/api/public/release` exposes its validated metadata. The manifest's checksum is
+generated from the verified local APK; the website does not re-download the whole
+binary on every request.
+
+Themes can initially stay in `web/public/`; R2 is optional. To prepare them for R2:
+
+```sh
+node scripts/prepare-theme-assets.mjs https://YOUR-THEME-DOMAIN/v1
+```
+
+Upload the generated `artifacts/public-themes/` contents to `/v1/`, and set
+`ROOM_THEME_ASSET_BASE_URL=https://YOUR-THEME-DOMAIN/v1`. This contains public free
+assets only. No paid-entitlement/payment implementation is included.
+
+## Before the first public release
+
+- Confirm ownership/availability of `com.room.tv` in Play Console if using Play.
+- Add a real support/privacy contact, a published privacy policy, and store
+  screenshots/icons/banner/listing copy. Complete Data safety and content rating
+  using actual app behavior, including optional accessibility and cleanup flows.
+- Review the optional accessibility key services and any ADB-assisted features
+  against Play policies; submission approval has not been established.
+  The manifest currently allows devices without Leanback; review TV-only store
+  targeting before relying on the Android TV target-API exception.
+- For Play, upload the signed **AAB**, configure Play App Signing and start with
+  internal testing. Android TV currently has an API 34 target exception; check
+  the current policy again at submission.
+- Test install/update, default Home/revert, remote focus, Settings return,
+  offline editing, themes, Kids Home and restoration on physical TVs. Test the
+  public HTTPS discovery flow from phone and laptop, including multiple TVs.
+- Review and publish only the verified distribution build. Local SDK fallback
+  builds and a passing unit suite do not replace the release lint/store checks.
+
+References: [Vercel Git imports](https://vercel.com/docs/git),
+[monorepo root directories](https://vercel.com/docs/monorepos),
+[Android signing](https://developer.android.com/studio/publish/app-signing),
+[Play target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878),
+[local connection design](WEBSITE-CONNECTION.md).
