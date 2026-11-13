@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
+import PublicAnalytics from '../public-analytics';
+import site from '../../site.json';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.origin),
+  alternates: {canonical:'/'},
+  referrer: 'no-referrer',
   title: 'Room. Your TV, made yours.',
   description: 'A quieter home for your TV. Connect your launcher, choose a theme, and make it yours from your browser.',
   icons: {
@@ -10,5 +15,5 @@ export const metadata: Metadata = {
   },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body>{children}<PublicAnalytics/></body></html>;
 }

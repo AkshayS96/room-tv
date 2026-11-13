@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
-: "${ROOM_PUBLIC_THEME_API_URL:?Set the canonical HTTPS /api/public/themes URL}"
+# The default public origin comes from web/site.json; the environment can override it.
 : "${ROOM_RELEASE_ASSET_BASE_URL:?Set the public HTTPS R2/CDN releases base}"
 : "${ROOM_SIGNING_KEYSTORE:?Set the distribution keystore path}"
 : "${ROOM_SIGNING_ALIAS:?Set the signing alias}"

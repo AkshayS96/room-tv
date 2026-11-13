@@ -11,7 +11,8 @@ if options.release and not options.local_signing:
 version_file=Path(__file__).resolve().parents[1]/'launcher/version.properties'
 version_values=dict(line.split('=',1) for line in version_file.read_text().splitlines() if line and not line.startswith('#'))
 app_version=version_values['versionName'];app_version_code=int(version_values['versionCode'])
-catalog_url=os.environ.get('ROOM_PUBLIC_THEME_API_URL','')
+site=json.loads((version_file.parents[1]/'web/site.json').read_text())
+catalog_url=os.environ.get('ROOM_PUBLIC_THEME_API_URL') or site['origin']+'/api/public/themes'
 if options.release and not options.local_signing and not catalog_url:parser.error('ROOM_PUBLIC_THEME_API_URL is required for distribution.')
 if catalog_url:
  from urllib.parse import urlsplit

@@ -4,6 +4,8 @@ plugins {
 
 def roomVersion = new Properties()
 rootProject.file('version.properties').withInputStream { roomVersion.load(it) }
+def roomSite = new groovy.json.JsonSlurper().parse(rootProject.file('../web/site.json'))
+def roomPublicThemeApi = System.getenv('ROOM_PUBLIC_THEME_API_URL') ?: "${roomSite.origin}/api/public/themes"
 
 android {
     namespace 'com.room.tv'
@@ -18,7 +20,7 @@ android {
         targetSdk 34
         versionCode roomVersion.getProperty('versionCode').toInteger()
         versionName roomVersion.getProperty('versionName')
-        buildConfigField 'String', 'PUBLIC_THEME_API_URL', groovy.json.JsonOutput.toJson(System.getenv('ROOM_PUBLIC_THEME_API_URL') ?: '')
+        buildConfigField 'String', 'PUBLIC_THEME_API_URL', groovy.json.JsonOutput.toJson(roomPublicThemeApi.toString())
         buildConfigField 'boolean', 'ALLOW_LOCAL_THEME_API', (providers.gradleProperty('roomLocalSigning').orNull == 'true').toString()
         manifestPlaceholders = [roomAllowCleartext: providers.gradleProperty('roomLocalSigning').orNull == 'true']
     }
@@ -72,7 +74,7 @@ gradle.taskGraph.whenReady { graph ->
         ['ROOM_SIGNING_KEYSTORE', 'ROOM_SIGNING_ALIAS', 'ROOM_SIGNING_STORE_PASSWORD', 'ROOM_SIGNING_KEY_PASSWORD'].each {
             if (!System.getenv(it)) throw new GradleException("${it} is required for a distribution build.")
         }
-        def api = new URI(System.getenv('ROOM_PUBLIC_THEME_API_URL') ?: '')
+        def api = new URI(roomPublicThemeApi.toString())
         if (api.scheme != 'https' || !api.host || api.userInfo || api.query || api.fragment ||
                 !api.host.contains('.') || api.host.endsWith('.local') || api.host.endsWith('.localhost') ||
                 api.host.contains(':') || api.host ==~ /[0-9.]+/ ||

@@ -2,6 +2,9 @@
 
 An Android TV home screen with a browser editor hosted by the TV itself.
 
+Public website: **https://www.useroom.app** (`useroom.app` redirects there).
+`web/site.json` is the shared website origin for public metadata and APK builds.
+
 For private GitHub setup, Vercel configuration, signed APK/AAB builds and R2
 downloads, see [publishing Room](docs/PUBLISHING.md). Nothing is published by the
 build scripts.
@@ -55,7 +58,7 @@ bash scripts/build-launcher.sh
 ```
 
 The APK application ID and full Java namespace are **`com.room.tv`**, version
-0.9.5 (code 17). It is Java with native Android views; switching languages would not remove
+0.9.6 (code 18). It is Java with native Android views; switching languages would not remove
 main thread work or network overhead. Android 8+ is the target.
 
 `build:tv` minifies the React bundle, generates compressed assets and packages

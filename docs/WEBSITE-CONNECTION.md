@@ -1,5 +1,9 @@
 # Room connections
 
+The public website is **https://www.useroom.app**. `https://useroom.app` redirects
+there. This final `www` origin is configured in `web/site.json` and is the APK's
+default trusted discovery origin and theme catalog host.
+
 Room editing and discovery stay on the local network. No TV address hints,
 configuration, app lists or photos are sent to a discovery backend. No account,
 pairing code or cloud relay is used.
@@ -101,6 +105,11 @@ SDK-only builder consume the same jars, and the SDK builder verifies hashes.
 JmDNS is Apache-2.0; SLF4J is MIT. License texts ship in APK assets/licenses.
 
 ## Support
+
+The public homepage uses Vercel Web Analytics for page counts. Query parameters
+and fragments are stripped from pageview events; QR TV addresses and local editor
+routes are excluded. No analytics component is included in the TV's offline
+editor. Discovery and configuration requests still go directly to the TV.
 
 Set ROOM_SUPPORT_URL to your own HTTPS hosted checkout URL and rebuild the
 website. Until configured, the support section is hidden. No Stripe secret key

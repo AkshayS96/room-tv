@@ -4,6 +4,12 @@ This repository contains the Android launcher and the Next.js website in `web/`.
 The website and public theme catalog need no database. TVs host their own editors;
 discovery and edits stay on the LAN. Do not enable cloud pairing for deployment.
 
+The production website is **https://www.useroom.app**. The apex `useroom.app`
+redirects to `www`; discovery must trust the final origin after that redirect.
+`web/site.json` supplies this default to Gradle, the SDK builder, website metadata
+and the hosted theme API. `ROOM_PUBLIC_THEME_API_URL` can override it for local
+development or a deliberately different release domain.
+
 ## Private GitHub repository
 
 Source can remain private. Keep the MIT attribution and dependency/font licences
@@ -68,8 +74,14 @@ than distributing a development-signed APK. Preview deployments do not need the
 release variable until a public APK is ready.
 The landing page shows **APK coming soon** while that variable is empty.
 
+Vercel Web Analytics is enabled on the project's included Hobby plan. The public
+Next.js layout loads `@vercel/analytics/next`; pageview events are restricted to
+the canonical homepage and have query strings/fragments removed before sending.
+The APK's offline editor has no analytics integration. Re-deploy after installing
+or changing the SDK so Vercel can serve its analytics routes.
+
 Choose the final website domain before signing the first public APK. Build with
-`ROOM_PUBLIC_THEME_API_URL=https://YOUR-DOMAIN/api/public/themes`. That origin is
+`ROOM_PUBLIC_THEME_API_URL=https://www.useroom.app/api/public/themes`. That origin is
 also the neutral local discovery endpoint's trusted browser origin. A random
 Vercel preview domain will not automatically be trusted by an existing APK.
 
@@ -100,7 +112,7 @@ the chosen app signing certificate; keep a separate upload key where appropriate
 Set these variables in a private local shell, without committing their values:
 
 ```text
-ROOM_PUBLIC_THEME_API_URL=https://YOUR-DOMAIN/api/public/themes
+ROOM_PUBLIC_THEME_API_URL=https://www.useroom.app/api/public/themes
 ROOM_RELEASE_ASSET_BASE_URL=https://YOUR-DOWNLOAD-DOMAIN/releases
 ROOM_SIGNING_KEYSTORE=/absolute/private/path/to/room-release.jks
 ROOM_SIGNING_ALIAS=your-key-alias
@@ -141,9 +153,9 @@ Upload the prepared version folder beneath `releases/`, keeping the same path
 as `ROOM_RELEASE_ASSET_BASE_URL`. For example:
 
 ```text
-releases/0.9.5-17/room-0.9.5.apk
-releases/0.9.5-17/release.json
-releases/0.9.5-17/SHA256SUMS
+releases/0.9.6-18/room-0.9.6.apk
+releases/0.9.6-18/release.json
+releases/0.9.6-18/SHA256SUMS
 ```
 
 Use `application/vnd.android.package-archive` for APKs and `application/json` for
