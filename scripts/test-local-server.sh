@@ -10,7 +10,7 @@ if [ ! -f "$json_jar" ]; then
 fi
 node "$root/web/scripts/local-config-fixtures.mjs" "$test_dir/fixtures.json"
 src="$root/launcher/app/src/main/java/com/room/tv"
-javac -encoding UTF-8 -cp "$json_jar" -d "$test_dir/classes" "$src/RoomThemeSpec.java" "$src/RoomDiscoveryOrigin.java" "$src/RoomLocalApi.java" "$src/RoomHttpServer.java" "$root/launcher/app/src/test/java/com/room/tv/RoomLocalApiTestMain.java"
+javac -encoding UTF-8 -cp "$json_jar" -d "$test_dir/classes" "$src/RoomThemeSpec.java" "$src/RoomDiscoveryOrigin.java" "$src/RoomConnectionLink.java" "$src/RoomLocalApi.java" "$src/RoomHttpServer.java" "$root/launcher/app/src/test/java/com/room/tv/RoomLocalApiTestMain.java"
 java -cp "$test_dir/classes:$json_jar" com.room.tv.RoomLocalApiTestMain "$test_dir/fixtures.json"
 
 javac -encoding UTF-8 -cp "$json_jar" -d "$test_dir/classes" "$src/RoomThemeSpec.java" "$src/RoomCleanupEngine.java" "$src/RoomCleanupProfiles.java" "$root/launcher/app/src/test/java/com/room/tv/RoomCleanupTestMain.java"

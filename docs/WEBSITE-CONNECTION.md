@@ -14,8 +14,13 @@ internet domains. Opening `http://room.local:4317` reaches the TV itself, includ
 when the Internet is down, if the network and client support multicast DNS.
 
 Room Studio shows its currently negotiated local address once advertising is
-ready, plus the numeric address as a fallback. The QR continues using the TV's
-numeric address for compatibility with devices that cannot resolve `.local`.
+ready, plus the numeric address as a fallback. With a configured public HTTPS
+website, the QR opens that website's connection popup first. The numeric TV
+address is carried in `#tv=...`, so it is not sent in an HTTP request to the
+website. Continue probes that TV directly and opens its editor after verification.
+Local development or an unconfigured website keeps the direct numeric QR for
+offline access. The TV's displayed numeric address always works independently
+of the public website, subject to the browser's network permissions.
 Opening Studio is not required to keep advertising while the launcher process
 and local editor are running. Disabling browser editing closes the server and
 advertiser; local discovery can also be disabled separately in Editor settings.
@@ -62,9 +67,25 @@ address entry and optional bounded IP search are fallbacks. No claim is made
 that automatic discovery works on every browser/router. Public HTTPS permission
 compatibility must be tested on the intended browsers before release.
 
-For local development, localhost redirects to the laptop's LAN origin so it
-matches the development APK's configured trusted website. This redirect is
-disabled on Vercel and never applies to visitors using a public domain.
+On the first Android visit in a browser session, the website opens a short
+connection popup immediately. It does not send network probes on page load.
+Continue initiates the first local fetch within the click handler; supported
+browsers can then show their native local-network permission prompt. Other
+platforms see this popup when following a TV QR link. Dismissed setup stays
+dismissed for that tab's session, while connection help remains available.
+
+Browser site permission and Android's permission for the browser app are
+different. JavaScript can query supported site permission APIs, but it cannot
+read or grant Android's Nearby devices / Local network app permission. Denied
+site access gets specific site-settings guidance. Android connection help also
+explains app permissions if listed. A failed request alone is never reported as
+proof of a permission denial. DNS failures, WiFi isolation, VPNs and unavailable
+TVs remain possible causes. Direct TV navigation blocked before HTML loads
+cannot show a Room popup; this is why production QR links start at HTTPS.
+
+Localhost stays on localhost in development. Local HTTP/LAN testing cannot
+validate the production HTTPS permission prompt. The APK's trusted discovery
+origin must match the deployed website before testing that flow.
 
 ## Network and performance
 

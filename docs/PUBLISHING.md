@@ -75,6 +75,9 @@ Vercel preview domain will not automatically be trusted by an existing APK.
 
 The browser contacts `room.local` directly; Vercel does not probe the user's LAN.
 Test discovery from the real HTTPS domain on supported browsers and devices.
+Production QR links start at that HTTPS domain's permission guidance, then open
+the TV after a direct local check. Test Android's browser app permission as well
+as the website permission; JavaScript cannot grant the Android permission.
 Local-network permission, mDNS/router support and CORS still apply. The TV's QR
 and numeric address remain useful when discovery is unavailable.
 
@@ -138,9 +141,9 @@ Upload the prepared version folder beneath `releases/`, keeping the same path
 as `ROOM_RELEASE_ASSET_BASE_URL`. For example:
 
 ```text
-releases/0.9.4-16/room-0.9.4.apk
-releases/0.9.4-16/release.json
-releases/0.9.4-16/SHA256SUMS
+releases/0.9.5-17/room-0.9.5.apk
+releases/0.9.5-17/release.json
+releases/0.9.5-17/SHA256SUMS
 ```
 
 Use `application/vnd.android.package-archive` for APKs and `application/json` for

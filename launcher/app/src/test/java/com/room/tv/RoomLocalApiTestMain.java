@@ -26,6 +26,13 @@ public final class RoomLocalApiTestMain {
     static RoomLocalApi.Response request(RoomLocalApi api, String method, String path, String cookie, String body) { return api.handle(method, path, headers(cookie), body, "192.168.1.73"); }
     static boolean badHttp(String raw) { try { RoomHttpServer.readRequest(new ByteArrayInputStream(raw.getBytes(StandardCharsets.UTF_8))); return false; } catch (IOException expected) { return true; } }
     public static void main(String[] args) throws Exception {
+        String direct="http://192.168.1.5:4317",link=RoomConnectionLink.url("https://room.example",direct);
+        java.net.URI publicLink=new java.net.URI(link);
+        check(link.equals("https://room.example/#tv=http%3A%2F%2F192.168.1.5%3A4317"),"production QR opens permission guidance with a local numeric target");
+        check(publicLink.getRawQuery()==null&&publicLink.getPath().equals("/"),"TV address never enters the website request path or query");
+        check(RoomConnectionLink.url("http://192.168.1.73:4317",direct).equals(direct),"local development keeps direct offline QR access");
+        check(RoomConnectionLink.url("",direct).equals(direct),"unconfigured website keeps direct offline QR access");
+        for(String invalid:new String[]{"http://8.8.8.8:4317","http://192.168.1.5:9000","http://user@192.168.1.5:4317","http://192.168.1.5:4317/api/session","javascript:alert(1)"})check(RoomConnectionLink.url("https://room.example",invalid).isEmpty(),"QR rejects unsafe target "+invalid);
         Store store = new Store(); RoomLocalApi api = new RoomLocalApi(store);
         check(json(request(api, "GET", "/api/session", "", "")).getJSONArray("devices").length() == 1, "opening the TV address immediately returns its layout without cookies");
         check(json(request(api, "GET", "/api/session", "", "")).getString("access").equals("local-network"), "access mode explicitly reports local network");

@@ -15,7 +15,9 @@ names, such as `room-1.local`; TV IDs stay separate from these negotiated names.
 
 Discovery and edits stay on the local network. No TV address directory, account,
 pairing code or cloud relay is used. Room Studio shows the local address and a QR
-using the numeric address for compatibility. Connection help stays in a popup.
+using the numeric address for local builds. Production HTTPS QR links open
+connection guidance first, carrying the TV address only in a browser fragment.
+Connection help stays in a popup.
 Anyone on the private network can edit while browser editing is enabled, unless
 Kids Home requires parent access. Use **Editor settings** on the TV to turn
 browser editing or local discovery off.
@@ -53,7 +55,7 @@ bash scripts/build-launcher.sh
 ```
 
 The APK application ID and full Java namespace are **`com.room.tv`**, version
-0.9.4 (code 16). It is Java with native Android views; switching languages would not remove
+0.9.5 (code 17). It is Java with native Android views; switching languages would not remove
 main thread work or network overhead. Android 8+ is the target.
 
 `build:tv` minifies the React bundle, generates compressed assets and packages

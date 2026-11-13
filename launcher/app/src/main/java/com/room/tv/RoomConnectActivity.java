@@ -80,7 +80,7 @@ public class RoomConnectActivity extends Activity {
         catch(Exception failure){choosingHome=false;setupStatus.setText(failure.getMessage());return;}
         new AlertDialog.Builder(this).setTitle("One-time TV setup").setMessage("This TV needs an extra setup step to change its Home screen.").setPositiveButton("Open setup",(d,w)->startActivity(new Intent(this,RoomOptimizeActivity.class))).setNegativeButton("Later",(d,w)->choosingHome=false).setOnCancelListener(d->choosingHome=false).show();
     }
-    private void drawQr(){if(qr!=null&&!qrUrl.isEmpty())qr.evaluateJavascript("if(window.RoomQR)window.RoomQR("+JSONObject.quote(qrUrl)+")",null);}
+    private void drawQr(){if(qr!=null&&!qrUrl.isEmpty()){String link=RoomConnectionLink.url(RoomDiscovery.website(),qrUrl);if(!link.isEmpty())qr.evaluateJavascript("if(window.RoomQR)window.RoomQR("+JSONObject.quote(link)+")",null);}}
     private void update(){
         if(homeOpened||isFinishing()||completeHomeSelection())return;
         if(settingHome){try{
