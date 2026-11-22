@@ -39,3 +39,4 @@
 
 @media(max-width:700px){.public-nav nav{gap:8px}}
 @media(max-width:360px){.public-nav nav a[href="#how"]{display:none}}
+.setup-help ol{max-width:900px;padding-left:24px;margin:8px 0 18px;font-size:16px;line-height:1.7;color:var(--quiet)}.setup-help li+li{margin-top:8px}#android-connection-help{scroll-margin-top:24px}
