@@ -33,3 +33,9 @@ when empty; do not invent donation handles or imply a private repository is publ
 Preserve existing branding. Verify install resume, external-link guidance, mobile
 widths and keyboard focus after changing the wizard. Build the website before
 running the TypeScript check because Next.js generates route types.
+
+Public copy uses no dash punctuation; preserve URLs, code, and technical
+identifiers. Keep GitHub and Support Room beside each other at the top right
+on public pages, including mobile widths. The public repository now defaults
+to the reviewed URL in `web/site.json`; an explicitly empty environment override
+can hide it.

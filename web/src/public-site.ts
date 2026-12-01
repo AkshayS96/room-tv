@@ -12,7 +12,7 @@ export function publicMetadata(path: string): Metadata {
   return {
     title: page.title, description: page.description,
     alternates: {canonical:path},
-    openGraph: {type:'website',siteName:'Room',title:page.title,description:page.description,url:path,images:[{url:'/opengraph-image',width:1200,height:630,alt:'Room — an ad-free TV home screen you can customise from your phone'}]},
+    openGraph: {type:'website',siteName:'Room',title:page.title,description:page.description,url:path,images:[{url:'/opengraph-image',width:1200,height:630,alt:"Room, an ad free TV home screen you can customise from your phone"}]},
     twitter: {card:'summary_large_image',title:page.title,description:page.description,images:['/opengraph-image']},
   };
 }
@@ -27,7 +27,7 @@ export function supportUrl(): string {
 // Only link a repository after it has actually been published and reviewed.
 export function sourceUrl(): string {
   try {
-    const url = new URL(process.env.ROOM_SOURCE_URL || '');
+    const url = new URL(process.env.ROOM_SOURCE_URL ?? site.repository ?? '');
     return url.protocol==='https:'&&url.hostname==='github.com'&&!url.username&&!url.password&&!url.search&&!url.hash&&/^\/[\w.-]+\/[\w.-]+\/?$/.test(url.pathname) ? url.href : '';
   } catch {return '';}
 }

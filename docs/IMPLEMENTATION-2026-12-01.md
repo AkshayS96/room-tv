@@ -97,3 +97,26 @@ was created.
 The source archive is a reviewable snapshot, not a Git history replacement or
 a production release. The SSH checkout is the source for the reviewed terminal
 commit and push; no browser file uploads were committed.
+
+## Completed publication and latest website changes
+
+The terminal pushes of `24e12c2` and `db8f7cf` deployed successfully through the
+existing GitHub/Vercel integration. The owner subsequently made the repository
+public; `gh api` confirmed `private: false`. Original history has not been
+rewritten. A separate local cleaned-history review branch is prepared, but has
+not been force-pushed.
+
+Search Console ownership of https://www.useroom.app/ was verified using the
+Google-provided public HTML file. The sitemap was submitted and processed
+successfully with nine discovered pages. This does not establish indexing/ranking.
+
+The final website adjustment places GitHub and Support Room together in public
+headers, keeps both visible on mobile, and removes dash punctuation from public
+copy and metadata. Public URLs, route slugs, code and CSS syntax are preserved.
+Browser checks at 320px and 390px confirmed both links share the top row without
+overflow. The support destination is the owner's actual Buy Me a Coffee page.
+
+A fresh ADB device check succeeded but listed no attached TVs. Native source
+and the verification APK remain prepared; no new Play release or physical-TV
+installation was performed. Outreach drafts and the physical demo recording
+remain separate from the completed website deployment.

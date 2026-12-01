@@ -24,7 +24,7 @@ export default function TermsPage() {
       <section>
         <h2>2. Permission to use Room</h2>
         <p>Room is currently free and requires no account. Use it lawfully on devices and networks you own or have permission to manage.</p>
-        <p>Software, fonts and dependencies remain subject to their included licences. These terms do not reduce rights granted by those licences. Third-party names, logos and content belong to their owners.</p>
+        <p>Software, fonts and dependencies remain subject to their included licences. These terms do not reduce rights granted by those licences. Third party names, logos and content belong to their owners.</p>
       </section>
 
       <section>
@@ -41,8 +41,8 @@ export default function TermsPage() {
 
       <section>
         <h2>5. Availability and third parties</h2>
-        <p>Room is early-access software. Compatibility and performance depend on your device, browser and network. Features, downloads and themes may change or become unavailable.</p>
-        <p>Third-party apps and services have their own terms. DNS filtering cannot remove every ad, and Kids Home does not guarantee that all unsuitable content is blocked. Optional support contributions follow the checkout provider’s disclosed terms and applicable law.</p>
+        <p>Room is early access software. Compatibility and performance depend on your device, browser and network. Features, downloads and themes may change or become unavailable.</p>
+        <p>Third party apps and services have their own terms. DNS filtering cannot remove every ad, and Kids Home does not guarantee that all unsuitable content is blocked. Optional support contributions follow the checkout provider’s disclosed terms and applicable law.</p>
       </section>
 
       <section>
