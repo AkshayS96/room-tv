@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 web/node_modules-standalone/
 web/node_modules-linked/
 web/dist/
@@ -31,6 +31,11 @@ launcher/app/src/main/assets/studio/
 *.pem
 *.key
 *.apk
+# These are Next.js source route directories, not APK build outputs.
+!web/src/app/downloads/room.apk/
+!web/src/app/downloads/room.apk/**
+!web/src/app/downloads/room-preview.apk/
+!web/src/app/downloads/room-preview.apk/**
 *.aab
 *.apks
 *.sqlite*

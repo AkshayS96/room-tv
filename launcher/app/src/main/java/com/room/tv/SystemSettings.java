@@ -18,9 +18,10 @@ final class SystemSettings {
         PackageManager pm = context.getPackageManager();
         Intent standard = new Intent(action);
         ResolveInfo resolved = pm.resolveActivity(standard, PackageManager.MATCH_DEFAULT_ONLY);
-        // Fire OS resolves the standard actions to a CTS compliance stub that opens nothing;
-        // treat it as missing so the vendor fallback runs.
-        if (resolved != null && !resolved.activityInfo.name.contains("CTSDummy")) return standard;
+        // Some TV firmware answers standard settings actions with an activity that immediately
+        // closes. Xiaomi Android 9 uses Google's framework stub for Accessibility settings.
+        if (resolved != null && usableActivity(resolved.activityInfo.packageName,
+                resolved.activityInfo.name)) return standard;
         Intent vendor = vendorIntent(context);
         if (vendor != null) return vendor;
         // Some firmware ships the AOSP TV settings app with no filter for the standard actions (HY300 Pro+
@@ -33,6 +34,11 @@ final class SystemSettings {
         } catch (PackageManager.NameNotFoundException e) {
             return standard;
         }
+    }
+
+    static boolean usableActivity(String packageName, String className) {
+        return !"com.google.android.tv.frameworkpackagestubs".equals(packageName)
+                && !className.contains("CTSDummy") && !className.endsWith(".EmptyStubActivity");
     }
 
     private static final ComponentName AOSP_TV_SETTINGS =

@@ -14,7 +14,7 @@ import org.json.*;
 /** Consumer setup: the TV hosts the editor; everything else is managed there. */
 public class RoomConnectActivity extends Activity {
     private RoomLocalServer server;
-    private TextView address, status,setupStatus;private LinearLayout setup,editor;private boolean customizeFirst,settingHome,choosingHome,leftForHomeSelection,homeOpened;
+    private TextView address, status,setupStatus;private LinearLayout setup,editor;private boolean settingHome,choosingHome,leftForHomeSelection,homeOpened;
     private String homeJobId="",homeTarget="";
     private WebView qr;private LinearLayout qrContainer;private boolean qrAttempted;
     private String qrUrl = "";
@@ -22,31 +22,32 @@ public class RoomConnectActivity extends Activity {
     private final Runnable refresh = this::update;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state); server = RoomLocalServer.get(this); server.startAsync();
-        if(state!=null){choosingHome=state.getBoolean("choosingHome");settingHome=state.getBoolean("settingHome");leftForHomeSelection=state.getBoolean("leftForHomeSelection");customizeFirst=state.getBoolean("customizeFirst");homeJobId=state.getString("homeJobId","");homeTarget=state.getString("homeTarget","");}
+        if(state!=null){choosingHome=state.getBoolean("choosingHome");settingHome=state.getBoolean("settingHome");leftForHomeSelection=state.getBoolean("leftForHomeSelection");homeJobId=state.getString("homeJobId","");homeTarget=state.getString("homeTarget","");}
         LinearLayout body = RoomUi.page(this);
         body.addView(RoomUi.text(this,"room.",20,true));
-        setup=RoomUi.column(this);body.addView(setup);
+        setup=RoomUi.column(this);
         setup.addView(RoomUi.text(this,"Use Room as your TV’s Home screen",30,true));
-        setup.addView(RoomUi.text(this,"Press Home on your remote to return here.",18,false));
-        Button setHome=RoomUi.button(this,"Set as default home screen",true);setHome.setOnClickListener(v->chooseHome());setup.addView(setHome);
-        Button later=RoomUi.button(this,"Customize first",false);later.setOnClickListener(v->{customizeFirst=true;updateSections();});setup.addView(later);
+        setup.addView(RoomUi.text(this,"Like your new look? Make Room your default when you’re ready. Your previous launcher stays installed.",18,false));
+        Button setHome=RoomUi.button(this,"Set as default home screen",false);setHome.setOnClickListener(v->chooseHome());setup.addView(setHome);
         setupStatus=RoomUi.text(this,"",14,false);setup.addView(setupStatus);
         editor=RoomUi.column(this);body.addView(editor);
         editor.addView(RoomUi.text(this,"Customize from your phone or laptop",29,true));
-        editor.addView(RoomUi.text(this,"Scan the QR or open this address on the same WiFi.",16,false));
+        editor.addView(RoomUi.text(this,"Scan the QR or open this address on the same WiFi. Choose a theme in the editor and select Use theme. You can try the look before changing your default Home screen.",16,false));
         LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(0,RoomUi.dp(this,15),0,0); editor.addView(row,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout left = RoomUi.column(this); left.setPadding(0,0,RoomUi.dp(this,30),0); row.addView(left,new LinearLayout.LayoutParams(0,-2,1));
         left.addView(RoomUi.text(this,"OPEN YOUR TV’S EDITOR",10,false));
         address = RoomUi.text(this,"",22,true); left.addView(address);
         status = RoomUi.text(this,"",13,false); left.addView(status);
-        Button home = RoomUi.button(this,"Open Home screen",false); home.setOnClickListener(v -> openHome()); left.addView(home);
+        Button home = RoomUi.button(this,"Open Home screen",true); home.setOnClickListener(v -> openHome()); left.addView(home);
         LinearLayout right = RoomUi.column(this); right.setGravity(Gravity.CENTER); row.addView(right,new LinearLayout.LayoutParams(RoomUi.dp(this,228),-2));
         qrContainer=right;
         right.addView(RoomUi.text(this,"Scan to open the editor",12,false));
         Button options=RoomUi.button(this,"Editor settings",false);options.setOnClickListener(v->recovery());editor.addView(options);
+        body.addView(setup);
+        Button helpers=RoomUi.button(this,"Remote button helpers",false);helpers.setOnClickListener(v->RoomAccessibilityConsent.open(this));body.addView(helpers);
         ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.addView(body); setContentView(scroll);
         qrUrl=server.address(); drawQr();
-        updateSections();if(RoomHomeChoice.selected(this))home.requestFocus();else setHome.requestFocus();
+        updateSections();home.requestFocus();
     }
     private void createQr(){if(qrAttempted)return;qrAttempted=true;
         try {
@@ -56,7 +57,7 @@ public class RoomConnectActivity extends Activity {
             qrContainer.addView(qr,new LinearLayout.LayoutParams(RoomUi.dp(this,210),RoomUi.dp(this,210))); qr.loadUrl("file:///android_asset/studio/qr.html");
         } catch(RuntimeException missing){qr=null;}
     }
-    private void updateSections(){boolean selected=RoomHomeChoice.selected(this);setup.setVisibility(selected||customizeFirst?View.GONE:View.VISIBLE);editor.setVisibility(selected||customizeFirst?View.VISIBLE:View.GONE);if(selected||customizeFirst)createQr();}
+    private void updateSections(){boolean selected=RoomHomeChoice.selected(this);setup.setVisibility(selected?View.GONE:View.VISIBLE);editor.setVisibility(View.VISIBLE);createQr();}
     private void openHome(){openHome(new android.content.ComponentName(this,MainActivity.class));}
     private void openHome(android.content.ComponentName target){
         if(homeOpened)return;homeOpened=true;handler.removeCallbacks(refresh);
@@ -132,7 +133,7 @@ public class RoomConnectActivity extends Activity {
     }
     @Override protected void onPause(){if(choosingHome)leftForHomeSelection=true;handler.removeCallbacks(refresh);super.onPause();}
     @Override protected void onSaveInstanceState(Bundle state){
-        state.putBoolean("choosingHome",choosingHome);state.putBoolean("settingHome",settingHome);state.putBoolean("leftForHomeSelection",leftForHomeSelection);state.putBoolean("customizeFirst",customizeFirst);state.putString("homeJobId",homeJobId);state.putString("homeTarget",homeTarget);super.onSaveInstanceState(state);
+        state.putBoolean("choosingHome",choosingHome);state.putBoolean("settingHome",settingHome);state.putBoolean("leftForHomeSelection",leftForHomeSelection);state.putString("homeJobId",homeJobId);state.putString("homeTarget",homeTarget);super.onSaveInstanceState(state);
     }
     @Override protected void onDestroy(){handler.removeCallbacks(refresh);if(qr!=null){qr.stopLoading();qr.destroy();}super.onDestroy();}
 }

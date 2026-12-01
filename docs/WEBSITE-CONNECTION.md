@@ -106,11 +106,13 @@ JmDNS is Apache-2.0; SLF4J is MIT. License texts ship in APK assets/licenses.
 
 ## Support
 
-The public homepage uses Vercel Web Analytics for page counts. Query parameters
+The public homepage, install flow and linked help pages use Vercel Web Analytics
+for page counts on an explicit path allowlist. The optional setup thank-you is
+a self-reported confirmation, not an automatic TV installation check. Query parameters
 and fragments are stripped from pageview events; QR TV addresses and local editor
 routes are excluded. No analytics component is included in the TV's offline
 editor. Discovery and configuration requests still go directly to the TV.
 
-Set ROOM_SUPPORT_URL to your own HTTPS hosted checkout URL and rebuild the
+Set ROOM_SUPPORT_URL to your real Buy Me a Coffee HTTPS URL and rebuild the
 website. Until configured, the support section is hidden. No Stripe secret key
 is needed and no payment service or paid features are created by this code.

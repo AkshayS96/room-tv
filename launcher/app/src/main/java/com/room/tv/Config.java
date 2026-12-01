@@ -712,6 +712,11 @@ final class Config {
         Festival festival = json == null ? Festival.NONE : Festival.parse(festivalName(json),
                 string(json, "festival_until", ""), string(json, "greeting", ""), string(json, "accent_color", ""));
 
+        // The in-app Allow choice explicitly opts into remote key handling. Legacy themes and
+        // firmware defaults often leave key_filter off; they must not silently undo that choice.
+        // Android still controls which individual helpers are enabled, and refusal stops both.
+        keyFilter = keyFilter || RoomAccessibilityConsent.allowed(ctx);
+
         return new Config(dock, fillDock, hidden, libraryApps, libraryExcludedApps, liveTv, liveTvAction, liveTvInputId, packageMap(launchActions), packageMap(appLabels),
                 packageMap(appBanners), panelService, panelAction, panelExtra, coocaaSources, inputAction, inputSources, inputUriScheme, Math.max(1, columns),
                 Math.max(0, rowsBelow), animations, advancedEffects, shamsi, greetingName, moduleCards, reducedMotion, bootToLiveTv,

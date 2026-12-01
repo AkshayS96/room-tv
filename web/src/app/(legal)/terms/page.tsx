@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import {publicMetadata} from '../../../public-site';
 
 export const metadata: Metadata = {
+  ...publicMetadata('/terms'),
   title: 'Terms of Use | Room',
   description: 'Terms for using the Room website, Android TV launcher, local editor, downloads and themes.',
   alternates: { canonical: '/terms' },

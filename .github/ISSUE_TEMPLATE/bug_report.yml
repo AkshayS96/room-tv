@@ -1,0 +1,42 @@
+name: Bug or setup problem
+description: Tell us where Room stopped working on your TV.
+body:
+  - type: markdown
+    attributes:
+      value: "Please omit emails, local TV addresses, PINs and private screenshots. For security issues, use SECURITY.md."
+  - type: input
+    id: tv
+    attributes:
+      label: TV or streaming-device model and Android version
+      placeholder: "Exact model, Android version and firmware if known"
+    validations:
+      required: true
+  - type: input
+    id: room
+    attributes:
+      label: Room version and install source
+      placeholder: "Version from Room settings; Google Play or APK"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Phone/laptop and browser
+      placeholder: "Device, OS and browser version, if the editor is involved"
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: What did you do, what did you expect, and what happened?
+      description: "Include the exact step or error. Check screenshots for private information."
+    validations:
+      required: true
+  - type: checkboxes
+    id: milestones
+    attributes:
+      label: Which steps worked?
+      options:
+        - label: Joined beta access and opted in on Google Play
+        - label: Opened Room Studio on the TV
+        - label: Opened the editor on a phone or laptop
+        - label: Applied a theme and saw it on the TV
+        - label: Made Room the default Home and checked the remote Home button

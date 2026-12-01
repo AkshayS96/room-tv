@@ -35,6 +35,7 @@ final class ServiceRepair {
     }
 
     static void restore(Context context) {
+        if (!RoomAccessibilityConsent.allowed(context)) return;
         if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
                 != PackageManager.PERMISSION_GRANTED) return;
         try {

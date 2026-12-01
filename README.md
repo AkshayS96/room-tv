@@ -6,9 +6,39 @@ Public website: **https://www.useroom.app** (`useroom.app` redirects there).
 [Privacy Policy](https://www.useroom.app/privacy) · [Terms of Use](https://www.useroom.app/terms).
 `web/site.json` is the shared website origin for public metadata and APK builds.
 
-For private GitHub setup, Vercel configuration, signed APK/AAB builds and R2
-downloads, see [publishing Room](docs/PUBLISHING.md). Nothing is published by the
-build scripts.
+## Try Room on your TV
+
+Room is a free, ad-free Home screen for Android TV and Google TV (Android 8+).
+Choose themes, add photos and arrange favourite apps from your phone or laptop
+on the same home Wi-Fi. Your layout and photos stay on the TV. Room's Home has
+no advertising; streaming apps keep their own ads.
+
+- [Install the Google Play beta](https://www.useroom.app/install): join beta
+  access, opt in on Play, then use the direct store listing. Closed-test builds
+  aren't discoverable by searching Play.
+- [Customise your first theme](https://www.useroom.app/guides/customise-android-tv)
+  before choosing Room as your default Home.
+- [Compatibility and limits](https://www.useroom.app/compatibility) ·
+  [Connection help](https://www.useroom.app/guides/phone-cannot-find-tv) ·
+  [Switch back](https://www.useroom.app/guides/change-default-launcher#switch-back).
+
+The homepage has an interactive browser theme preview. It illustrates the look;
+it is not a physical-TV capture or a connection to your TV.
+
+## Contribute and support
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development, bug reports and theme
+contributions, and [SECURITY.md](SECURITY.md) for private vulnerability reporting.
+Keep the MIT and third-party notices in source and distributions.
+
+Room remains free to use. If you'd like to support development,
+[buy Akshay a coffee](https://buymeacoffee.com/akshaysolanki). No donation is
+required for beta access. The website also shows optional support after setup
+when `ROOM_SUPPORT_URL` is configured. See [the open-source launch checklist](docs/OPEN-SOURCE-LAUNCH.md)
+and [recruitment/demo copy](docs/GROWTH.md).
+
+For GitHub/Vercel configuration, signed APK/AAB builds and downloads, see
+[publishing Room](docs/PUBLISHING.md). Build scripts do not publish anything.
 
 ## Use it locally
 
@@ -46,8 +76,9 @@ downloads at `/downloads/room.apk`, and public metadata at:
 * `/api/public/themes`: versioned theme metadata and download/preview links
 * `/api/public/release`: APK identity, version, size, SHA256 and download link
 
-There is no Play Store listing yet; the release API returns `playStoreUrl: null`.
-Nothing is deployed. The public site distributes themes and builds; the browser
+A Google Play closed beta is available through the installation guide. The
+public release API describes separately configured website APK distribution;
+`playStoreUrl: null` there does not mean there is no Play beta. The public site distributes themes and builds; the browser
 still opens the TV’s own address for editing. Static catalogs do not need Neon.
 The optional SQLite/Neon API and simulator remain separate development code for
 future account/cloud work and are not used by the APK.
@@ -58,8 +89,8 @@ npm --prefix web run build:tv
 bash scripts/build-launcher.sh
 ```
 
-The APK application ID and full Java namespace are **`com.room.tv`**, version
-0.9.11 (code 23). It is Java with native Android views; switching languages would not remove
+The APK application ID and full Java namespace are **`com.room.tv`**. Read the
+version from `launcher/version.properties`. It is Java with native Android views; switching languages would not remove
 main thread work or network overhead. Android 8+ is supported; the Play release
 compiles and targets API 36. SDK settings are shared in `launcher/android.properties`.
 
@@ -69,6 +100,11 @@ script runs JVM tests, lint and assembly. If Gradle cannot run in a restricted
 local environment, `python3 scripts/build-android-local.py` assembles a signed
 local debug APK using the installed Android SDK and already cached AndroidX
 artifacts. That fallback does not run Gradle lint or the full JUnit suite.
+
+Room opens its editor QR and address before asking you to change Home. Optional
+remote button helpers are offered from **Room Studio → Remote button helpers**
+when you choose them. You can consent before opening Android Accessibility settings; declining stops both
+helpers and prevents automatic restoration until you consent again.
 
 ## Performance
 

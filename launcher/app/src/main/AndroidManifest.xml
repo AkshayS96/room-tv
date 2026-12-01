@@ -4,6 +4,8 @@
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- Landscape activities must not imply a hardware requirement that excludes TVs. -->
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
@@ -107,6 +109,7 @@
         </activity>
 
         <activity android:name=".RoomPrivacyActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".RoomAccessibilityActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".RoomThemesActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".RoomOptimizeActivity" android:exported="false" android:screenOrientation="landscape" />
 
@@ -170,7 +173,7 @@
              build-and-install.sh; see HomeKeyService. -->
         <service
             android:name=".HomeKeyService"
-            android:label="@string/home_key_name"
+            android:label="@string/room_home_key_name"
             android:directBootAware="true"
             android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -264,7 +267,7 @@
         <service
             android:name=".InputKeyService"
             android:exported="false"
-            android:label="@string/app_name"
+            android:label="@string/room_input_key_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />

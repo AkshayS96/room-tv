@@ -1,0 +1,25 @@
+name: TV compatibility report
+description: Share what actually worked on your model.
+body:
+  - type: markdown
+    attributes:
+      value: "A report applies to your specific model, firmware and Room version. Please omit local addresses and account details."
+  - type: input
+    id: model
+    attributes:
+      label: Exact model, Android version and firmware
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Room version and installation source
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What worked, what failed, and what needed extra setup?
+      description: "Cover QR/editor connection, first applied theme, default Home, physical remote Home button, and any permissions you chose."
+    validations:
+      required: true

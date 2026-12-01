@@ -10,13 +10,15 @@ redirects to `www`; discovery must trust the final origin after that redirect.
 and the hosted theme API. `ROOM_PUBLIC_THEME_API_URL` can override it for local
 development or a deliberately different release domain.
 
-## Private GitHub repository
+## Existing GitHub repository
 
-Source can remain private. Keep the MIT attribution and dependency/font licences
+Reuse the existing GitHub repository. For public-source preparation and the
+visibility/history review, follow [OPEN-SOURCE-LAUNCH.md](OPEN-SOURCE-LAUNCH.md).
+Keep the MIT attribution and dependency/font licences
 in distributed apps. Do not commit signing keys, passwords, local databases,
 generated editor assets, APKs, AABs, or `artifacts/`. `.gitignore` excludes them.
 
-The private source repository is [AkshayS96/room-tv](https://github.com/AkshayS96/room-tv).
+The documented source repository is [AkshayS96/room-tv](https://github.com/AkshayS96/room-tv).
 To get a normal Git checkout in your own terminal:
 
 ```sh
@@ -66,7 +68,9 @@ Set these environment variables as needed:
 | `ROOM_PUBLIC_ORIGIN` | Stable public HTTPS website origin, with no path |
 | `ROOM_RELEASE_MANIFEST_URL` | Public HTTPS URL of the verified release manifest on R2/CDN |
 | `ROOM_THEME_ASSET_BASE_URL` | Optional CDN base containing `theme-library/` and `wallpapers/`; leave empty to use the website |
-| `ROOM_SUPPORT_URL` | Optional hosted support checkout URL; empty hides the support section |
+| `ROOM_SUPPORT_URL` | Real Buy Me a Coffee HTTPS URL; empty hides support links |
+| `ROOM_SOURCE_URL` | Public GitHub repository URL after source/history review and publication |
+| `ROOM_BETA_CONTACT_EMAIL` | Optional monitored email for assisted tester access, after configuring the process |
 
 Do not add a database or signing secrets to Vercel. The old development cloud API
 returns 410 on production. Unconfigured public APK endpoints return 404 rather
@@ -76,7 +80,9 @@ The landing page shows **APK coming soon** while that variable is empty.
 
 Vercel Web Analytics is enabled on the project's included Hobby plan. The public
 Next.js layout loads `@vercel/analytics/next`; pageview events are restricted to
-the canonical homepage and have query strings/fragments removed before sending.
+explicit public content paths on the canonical origin and have query strings/fragments removed before sending.
+The optional `/install/complete` page counts self-reported setup confirmations;
+it does not verify installations. No custom events or TV/editor activity are sent.
 The APK's offline editor has no analytics integration. Re-deploy after installing
 or changing the SDK so Vercel can serve its analytics routes.
 

@@ -1,7 +1,7 @@
 # Local discovery verification, 2026-11-13
 
-Installed Room 0.9.3/code15 (`com.room.tv`) on MiTV-AXSO0, serial 19285480058863,
-Android 9, at 192.168.1.5. The existing development signing key was used for the
+Installed Room 0.9.3/code15 (`com.room.tv`) on MiTV-AXSO0, serial omitted in public notes,
+Android 9, at TV_LAN_IP. The existing development signing key was used for the
 optimized local-release APK. Hardware acceleration remains enabled.
 
 ## Final behavior verified
@@ -83,3 +83,6 @@ process 11198 had no crash records. Connection help was checked at 390×844 and
 closed with Escape. A full reload cleared a transient development manifest-read
 error encountered during a rebuild; the final website returned HTTP 200 and its
 interactive controls worked.
+
+Public-source note: TV_LAN_IP and LAPTOP_LAN_IP are placeholders for the current
+addresses shown on your own devices. Physical-device serial numbers are omitted.

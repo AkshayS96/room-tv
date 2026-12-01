@@ -19,7 +19,7 @@ ROOM_PUBLIC_THEME_API_URL=https://your-site.example/api/public/themes \
 
 Distribution builds require the existing distribution signing configuration.
 For this workspace's local test, the explicitly locally signed optimized build
-uses http://192.168.1.73:4317/api/public/themes. Run the built website on the LAN
+uses http://LAPTOP_LAN_IP:4317/api/public/themes. Run the built website on the LAN
 with `npm --prefix web run start:lan`. The development exception permits that
 configured private origin; distribution sources require public HTTPS. Cached
 metadata and bundled images remain available if the laptop is off. Configure
@@ -112,3 +112,6 @@ The local editor loads no online catalog at launcher startup. Its Use theme
 button uses bundled assets directly or downloads selected online assets once.
 No R2 bucket or payment checkout has been deployed. Full compatibility with all
 upstream settings and add-ons has not been implemented.
+
+Public-source note: TV_LAN_IP and LAPTOP_LAN_IP are placeholders for the current
+addresses shown on your own devices. Physical-device serial numbers are omitted.

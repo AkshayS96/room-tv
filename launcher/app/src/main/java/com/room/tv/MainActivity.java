@@ -971,6 +971,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (savedInstanceState == null && !openLauncherSettingsIfAsked(getIntent()) && !openLibraryIfAsked(getIntent())) {
             openInputsIfAsked(getIntent());
         }
+        // Remote helpers are offered from Room Studio when requested. The Home
+        // screen and theme editing work without enabling accessibility services.
     }
 
     /**

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import {publicMetadata} from '../../../public-site';
 
 export const metadata: Metadata = {
+  ...publicMetadata('/privacy'),
   title: 'Privacy Policy | Room',
   description: 'How Room handles local TV data, website analytics, optional permissions and your privacy choices.',
   alternates: { canonical: '/privacy' },
@@ -11,8 +13,8 @@ export default function PrivacyPage() {
     <article className="legal-document">
       <span className="public-kicker">YOUR PRIVACY</span>
       <h1>Privacy Policy</h1>
-      <p className="legal-date">Last updated: <time dateTime="2026-11-14">14 November 2026</time></p>
-      <p className="legal-summary">Room keeps your TV settings and photos on your TV. Editing happens over your local network. The website uses limited homepage analytics.</p>
+      <p className="legal-date">Last updated: <time dateTime="2026-12-01">1 December 2026</time></p>
+      <p className="legal-summary">Room keeps your TV settings and photos on your TV. Editing happens over your local network. The website uses limited public-website analytics.</p>
 
       <section>
         <h2>1. What this covers</h2>
@@ -40,7 +42,7 @@ export default function PrivacyPage() {
       <section>
         <h2>4. Website and downloads</h2>
         <p>Vercel hosts the website. Hosting and download providers receive request information such as IP address, requested resource, browser and request time to deliver content and protect the service.</p>
-        <p>Vercel Web Analytics provides aggregate homepage statistics, including visits, referrers, browser/device categories and approximate country. It uses no analytics cookies. Room removes query strings and fragments from pageview events and excludes local TV addresses and editor activity. The TV app and offline editor have no analytics integration. See <a href="https://vercel.com/docs/analytics/privacy-policy">Vercel’s analytics privacy documentation</a> and <a href="https://vercel.com/legal/privacy-notice">privacy notice</a>.</p>
+        <p>Vercel Web Analytics provides aggregate public-page statistics, including visits, referrers, browser/device categories and approximate country. It uses no analytics cookies. Room removes query strings and fragments from pageview events and excludes local TV addresses and editor activity. Only an explicit list of public pages is counted, including installation and help guides. Visiting the optional setup thank-you page is a self-reported confirmation, not an automatic verification of a TV installation. The TV app and offline editor have no analytics integration. See <a href="https://vercel.com/docs/analytics/privacy-policy">Vercel’s analytics privacy documentation</a> and <a href="https://vercel.com/legal/privacy-notice">privacy notice</a>.</p>
       </section>
 
       <section>
@@ -50,7 +52,7 @@ export default function PrivacyPage() {
 
       <section>
         <h2>6. Third-party services</h2>
-        <p>External apps, wallpaper hosts, stores and optional payment services have their own privacy policies. If you configure a DNS provider on your TV or router, it receives DNS queries under its own policy, such as <a href="https://adguard-dns.io/en/privacy.html">AdGuard DNS’s privacy policy</a>. Saving a DNS preference in Room alone does not enable it.</p>
+        <p>If you email a beta-access request, your email and the details you provide are used to handle that request and tester access, not to subscribe you to marketing. Contact the developer to ask for removal from the tester list. Google manages Group membership and Play test opt-in under its own policies.</p><p>External apps, wallpaper hosts, stores and optional payment services have their own privacy policies. If you configure a DNS provider on your TV or router, it receives DNS queries under its own policy, such as <a href="https://adguard-dns.io/en/privacy.html">AdGuard DNS’s privacy policy</a>. Saving a DNS preference in Room alone does not enable it.</p>
       </section>
 
       <section>
